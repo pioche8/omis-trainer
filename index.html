@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMIS Exam Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, exact, encouraging, no fluff
+   IDEA the ESCP exam paper itself: points in the margin, parts 1–6, a cover-sheet result grid
+   PICTURE the mastery map: twelve session tiles that fill as you get questions right
+   COLOUR ESCP violet band and ink, white paper, gold for points earned, green/red only for right/wrong
+   TYPE Fraunces 600 for titles and big numbers, Inter for everything else
+   LAYOUT violet band with title + mastery map across the top, sticky tabs, one working column (two for drills on wide screens); phone: title, map (3 columns), tabs, content */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121019);--ink:light-dark(#17142a,#eceaf6);--ink2:light-dark(#564f6e,#b4afc9);
+--line:light-dark(#e3def1,#2f2a44);--panel:light-dark(#f6f3fd,#1b1828);--card:light-dark(#ffffff,#211d31);
+--vi:light-dark(#3b1f93,#a991ff);--band:light-dark(#2a1478,#1a0d4a);--bandink:#ffffff;
+--gold:light-dark(#e3a21a,#f2bd4a);--gold2:light-dark(#a86e00,#f2bd4a);--teal:light-dark(#1f7a86,#5cc6d3);
+--ok:light-dark(#157a46,#4fd08f);--okbg:light-dark(#e6f6ec,#123425);--bad:light-dark(#c4283f,#ff7d90);--badbg:light-dark(#fdeaee,#3a1620)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0}
+h2{font-size:26px}
+h3{font-size:19px}
+p{margin:.4em 0}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--band);color:var(--bandink);padding:28px 0 22px}
+.top h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05}
+.sub{opacity:.88;max-width:62ch;margin:8px 0 14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-bottom:16px}
+.stats b{font-family:Fraunces,Georgia,serif;font-size:20px;color:#ffd572;margin-right:4px}
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 11px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;min-height:96px}
+.tile:hover{background:rgba(255,255,255,.14)}
+.tile:focus-visible{outline:3px solid #ffd572;outline-offset:2px}
+.tk{font-weight:700;font-size:14px}
+.tt{font-size:13px;opacity:.9;line-height:1.25}
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;width:var(--p);background:#ffd572;border-radius:4px}
+.ts{font-size:12.5px;opacity:.85}
+.ts b{font-weight:700;opacity:1}
+.maplab{display:flex;justify-content:space-between;font-size:13px;opacity:.8;margin:0 0 6px}
+nav.tabs{background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px 12px;text-decoration:none;color:var(--ink2);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--vi);border-bottom-color:var(--vi)}
+nav a:focus-visible{outline:2px solid var(--vi)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0}}
+main{padding:24px 0 64px}
+section[hidden]{display:none}
+.lead{color:var(--ink2);max-width:70ch;margin:6px 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gap{height:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px;min-height:38px}
+.chip[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:var(--bg)}
+.btn{border:1px solid var(--vi);background:var(--vi);color:var(--bg);border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--vi)}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+.meta{font-size:14px;color:var(--ink2)}
+.qtext{font-size:20px;line-height:1.4;margin:10px 0 16px;font-weight:500}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;min-height:48px}
+.opt:hover:not([disabled]){border-color:var(--vi)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--panel);border:1px solid var(--line)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;border-left:4px solid var(--ok);background:var(--okbg)}
+.fb.no{border-left-color:var(--bad);background:var(--badbg)}
+.score{font-family:Fraunces,Georgia,serif;font-size:46px;line-height:1;color:var(--vi)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 6.5em;gap:8px 10px;align-items:center;font-size:14px}
+.ctl input[type=number],.inp{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+input[type=range]{width:100%;accent-color:var(--vi)}
+.big{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1.05;color:var(--vi)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink2)}
+.kpi b{display:block;font-size:17px;color:var(--ink);white-space:nowrap}
+.fig{position:relative;min-height:280px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,system-ui,sans-serif}
+.ax{stroke:var(--line)}
+.axt{fill:var(--ink2);font-size:12px}
+.c-tot{stroke:var(--vi);stroke-width:3;fill:none}
+.c-hold{stroke:var(--gold2);stroke-width:2;fill:none}
+.c-ord{stroke:var(--teal);stroke-width:2;fill:none}
+.c-q{stroke:var(--vi);stroke-dasharray:4 4}
+.lbl{font-size:12.5px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.hbar{display:grid;grid-template-columns:4.5em 3.6em 3.6em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.hbar span{white-space:nowrap}
+.hbar .num{text-align:right}
+.hb{height:14px;border-radius:4px;background:var(--line)}
+.hb i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.hbar.best .hb i{background:var(--vi)}
+.hbar.best{font-weight:700}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin:14px 0}
+.field label{display:block;font-size:14px;color:var(--ink2);margin-bottom:4px}
+.field .u{font-size:13px;color:var(--ink2)}
+.field.right .inp{border-color:var(--ok);background:var(--okbg)}
+.field.wrong .inp{border-color:var(--bad);background:var(--badbg)}
+.steps{margin:12px 0 0;padding-left:1.3em}
+.steps li{margin:4px 0}
+.prompt{font-size:17px;line-height:1.5}
+.scroll{overflow-x:auto}
+.dg{display:block;width:100%;height:auto;margin:0 auto}
+.dg-box{fill:var(--card);stroke:var(--ink2);stroke-width:1.3}
+.dg-pool{fill:none;stroke:var(--ink2);stroke-width:1.3}
+.dg-band{fill:var(--panel);stroke:var(--ink2);stroke-width:1.3}
+.dg-ln{stroke:var(--ink2);stroke-width:1.4;fill:none}
+.dg-msg{stroke-dasharray:6 4}
+.dg-q{stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:2 3;fill:none}
+.dg-ah{fill:var(--ink2)}
+.dg-mh{fill:var(--card);stroke:var(--ink2);stroke-width:1.2}
+.dg-t{fill:var(--ink);font-size:13px}
+.dg-s{fill:var(--ink2);font-size:12px}
+.dg-b{fill:var(--ink);font-size:13px;font-weight:700}
+.dg-c{fill:var(--vi);font-size:13px;font-weight:700}
+.dg-bl{fill:var(--gold)}
+.dg-blt{fill:#1a1430;font-size:12px;font-weight:700}
+.dg-ev{fill:var(--card);stroke:var(--ink2);stroke-width:1.5}
+.dg-end{fill:var(--card);stroke:var(--ink2);stroke-width:3.5}
+.blanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px;margin:14px 0}
+.blanks label{font-size:14px;color:var(--ink2);display:block;margin-bottom:3px}
+.blanks select,.sel{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.blanks .right select{border-color:var(--ok);background:var(--okbg)}
+.blanks .wrong select{border-color:var(--bad);background:var(--badbg)}
+.sortrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:13.5px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{border-color:var(--vi);background:var(--vi);color:var(--bg)}
+.sortrow.right .seg button[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.sortrow.wrong .seg button[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.sortrow .fix{font-size:13px;color:var(--bad);grid-column:1/-1}
+@media(max-width:700px){.sortrow{grid-template-columns:minmax(0,1fr)}}
+.seq{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;padding:8px;border:1px dashed var(--line);border-radius:10px;margin:8px 0}
+.seq span{background:var(--vi);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
+.tbar{position:sticky;top:0;z-index:4;background:var(--band);color:#fff;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+@media(min-width:900px){.tbar{top:52px}}
+.tbar .clock{font-family:Fraunces,Georgia,serif;font-size:26px;color:#ffd572;margin-right:auto;white-space:nowrap}
+.tbar .btn{background:#fff;color:var(--band);border-color:#fff;min-height:40px;padding:8px 14px}
+.tbar .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.part{margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--vi);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.part span{white-space:nowrap;color:var(--ink2);font-size:14px}
+.mq{padding:12px 0;border-bottom:1px solid var(--line)}
+.mq .qq{font-weight:500;margin-bottom:6px}
+.mq label{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:8px;cursor:pointer}
+.mq label:hover{background:var(--panel)}
+.mq input{margin-top:5px;accent-color:var(--vi);width:18px;height:18px;flex:none}
+.mq label.right{background:var(--okbg)}
+.mq label.wrong{background:var(--badbg)}
+.case{background:var(--panel);border-left:4px solid var(--gold);padding:12px 14px;border-radius:0 12px 12px 0;margin:10px 0}
+.oq{margin:16px 0 22px}
+.oq .qh{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.oq .qh span{white-space:nowrap;color:var(--gold2)}
+textarea{width:100%;min-height:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;line-height:1.5;margin:8px 0}
+.marks{margin:8px 0;padding:12px 14px;border-radius:12px;background:var(--okbg);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.marks label{display:flex;gap:10px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.marks input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--ok)}
+.marks .pt{flex:none;font-weight:700;color:var(--ok);width:2.4em}
+table.res{border-collapse:collapse;width:100%;font-size:15px}
+.res th,.res td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.res td.n,.res th.n{text-align:right;white-space:nowrap}
+.res tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.flash{min-height:260px;display:grid;place-items:center;text-align:center;padding:28px;border-radius:18px;background:var(--card);border:1px solid var(--line);cursor:pointer;position:relative}
+.flash .front{font-family:Fraunces,Georgia,serif;font-size:clamp(24px,3vw,34px);line-height:1.15}
+.flash .back{font-size:18px;line-height:1.5;max-width:56ch}
+.flash .tag{position:absolute;top:12px;left:14px;font-size:13px;color:var(--ink2)}
+.flash .hint{position:absolute;bottom:12px;right:14px;font-size:13px;color:var(--ink2)}
+.prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);width:0}
+.note{font-size:14px;color:var(--ink2)}
+.right-t{color:var(--ok);font-weight:600}
+.wrong-t{color:var(--bad);font-weight:600}
+@media(max-width:760px){.map{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{min-height:0;padding:8px 8px 7px}.tt,.sx,.maplab span+span{display:none}.top{padding:22px 0 18px}.sub{font-size:15px}.qtext{font-size:18px}.ctl{grid-template-columns:minmax(0,1fr) 6.5em}.ctl input[type=range]{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:no-preference){.bar i,.prog i{transition:width .5s ease}.flash{transition:transform .25s ease}.flash:active{transform:scale(.99)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <h1>OMIS exam trainer</h1>
+  <p class="sub">One combined paper: 90 minutes, 90 points, non-programmable calculator. Answer questions, run the drills and sit the mocks until every tile is full.</p>
+  <div class="stats" id="stats"></div>
+  <div class="maplab"><span>Mastery map: share of each session’s questions you last answered correctly</span><span>Tap a tile to practise it</span></div>
+  <div class="map" id="map"></div>
+ </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+ <a href="#quiz">Quiz</a><a href="#drills">Calculation drills</a><a href="#diagrams">Diagram exercises</a><a href="#mock">Mock exams</a><a href="#cards">Flashcards</a>
+</div></nav>
+<main><div class="wrap">
+ <section id="v-quiz" hidden>
+  <h2>Multiple-choice quiz</h2>
+  <p class="lead">175 questions from every OM and IS session, in the style of parts 1 and 2. You get instant feedback with the reason behind each answer. Keys: 1–4 to answer, Enter for the next question.</p>
+  <div class="panel"><div class="row" id="qz-sess"></div><div class="gap"></div><div class="row" id="qz-modes"></div></div>
+  <div class="gap"></div>
+  <div id="qz-body"></div>
+ </section>
+ <section id="v-drills" hidden>
+  <h2>Calculation drills</h2>
+  <p class="lead">Every OM calculation from the slides, with fresh numbers each time and the full working. Below the drill, two explorers show how the answers move when the inputs change: EOQ opens on the mock exam’s Fortnex case, the newsvendor on the OM3 croissant problem.</p>
+  <div class="panel" id="drill"></div>
+  <div class="gap"></div>
+  <div class="grid2" style="align-items:start">
+   <div class="card" id="eoq-x"></div>
+   <div class="card" id="nv-x"></div>
+  </div>
+ </section>
+ <section id="v-diagrams" hidden>
+  <h2>Diagram exercises</h2>
+  <p class="lead">Exam cases ask you to draw BPMN and ERD models, so practise reading and completing them here. Fill the blanks, check your answers, then compare with the model answer.</p>
+  <div id="dg-body"></div>
+ </section>
+ <section id="v-mock" hidden>
+  <div id="mk-body"></div>
+ </section>
+ <section id="v-cards" hidden>
+  <h2>Flashcards</h2>
+  <p class="lead">64 definitions and lists that the MCQs and open questions lean on. Click or press Space to flip, → if you knew it, ← to see it again.</p>
+  <div class="row" id="fc-filter"></div>
+  <div class="gap"></div>
+  <div id="fc-body"></div>
+ </section>
+</div></main>
+<script>
+var SESSIONS = [
+  {k:"OM1", h:"OM", t:"Fundamentals"},
+  {k:"OM2", h:"OM", t:"Layout & capacity"},
+  {k:"OM3", h:"OM", t:"Analytics & inventory"},
+  {k:"LEAN", h:"OM", t:"Lean management"},
+  {k:"OM6", h:"OM", t:"Sustainable OM"},
+  {k:"CALC", h:"OM", t:"Calculation drills"},
+  {k:"IS1", h:"IS", t:"Value of information"},
+  {k:"IS2", h:"IS", t:"Process management"},
+  {k:"IS3", h:"IS", t:"ERP systems"},
+  {k:"IS4", h:"IS", t:"Data management"},
+  {k:"IS5", h:"IS", t:"Cloud & big data"},
+  {k:"IS6", h:"IS", t:"Artificial intelligence"}
+];
+
+/* Question bank. The first option is the correct one; options are shuffled when shown. */
+var BANK = [
+["om1-1","OM1","Which of these is a transforming resource in an operation?",["Facilities and staff","Materials","Information","Customers"],"Transforming resources act on the transformed ones: facilities and staff. Materials, information and customers are transformed."],
+["om1-2","OM1","An operation is best described as…",["A transformation process turning input resources into products and services that add value for customers","A department that only manufactures physical goods","The finance function that controls cost","A sales process that converts leads into orders"],"OM1: input (transformed + transforming resources) → transformation → output that adds value for customers."],
+["om1-3","OM1","Which output is closest to a pure service?",["Psychotherapy clinic","Crude oil production","Specialist machine tool production","Restaurant"],"Crude oil is a pure product; restaurants, IS providers and consultancies are mixtures; psychotherapy is a pure service."],
+["om1-4","OM1","On the cost–performance chart, what pushes the efficient frontier outward?",["External stimulation such as new technology, capital or labour","Moving along the existing frontier","Cutting product variety","Holding more inventory"],"Moving along the frontier trades cost for performance; only new technology, capital or labour expands it."],
+["om1-5","OM1","Productivity is calculated as…",["Output ÷ input","Input ÷ output","Output − input","Revenue ÷ profit"],"Productivity = output of the operation ÷ input to the operation."],
+["om1-6","OM1","Which expectation does the stakeholder slide list for employees?",["Continuous employment, fair pay and good working conditions","Economic value from investment","Fast and dependable delivery","Transparent information from the buyer"],"Shareholders want economic and ethical value, customers want quality, speed, dependability and price, suppliers want continued business and transparency."],
+["om1-7","OM1","What does “perfection does not exist” imply for an operations manager?",["Set a clear objective, weigh several aspects and make explicit trade-offs","Maximise every performance criterion at once","Focus only on minimising cost","Leave trade-offs to the finance team"],"OM1 insight: a good operations manager sets a clear objective, considers multiple aspects and makes trade-offs."],
+["om1-8","OM1","In the “home printing” 3D-printing supply chain, what happens?",["The consumer downloads a 3D file from the model provider and prints at home","The retailer prints products in store","The manufacturer ships parts to a 3D shop","Suppliers print components for the manufacturer"],"Home printing cuts out the supplier, manufacturer and retailer stages of the traditional chain."],
+["om1-9","OM1","Which is NOT listed as an impact of emerging digital technologies on operations?",["Eliminating all trade-offs permanently","Increasing productivity","Changing the trade-offs","Encouraging collaboration"],"Technologies change trade-offs and expand the frontier; they don’t remove trade-offs."],
+
+["om2-1","OM2","Why do firms need capacity management?",["Demand is stochastic while capacity is inflexible and expensive","Capacity is cheap and easy to change","Demand is always known in advance","Inventory has no cost"],"OM2: demand is stochastic, capacity is inflexible and very expensive, so the two must be reconciled."],
+["om2-2","OM2","A ski resort hires seasonal workers for the winter. Which strategy is this?",["Chase demand","Level capacity","Demand management","Postponement"],"Chase demand flexes capacity to follow demand, e.g. seasonal or part-time workers."],
+["om2-3","OM2","A restaurant runs a happy hour from 4 to 6 pm. Which strategy is this?",["Demand management","Chase demand","Level capacity","Cross-docking"],"Demand management shifts demand to fit capacity, e.g. happy hours or off-peak prices."],
+["om2-4","OM2","Under level capacity, what happens when demand is below capacity?",["Spare capacity is used to build up inventory","Workers are laid off","Prices are raised","Orders are refused"],"Level capacity keeps output fixed: build stock when demand < capacity, draw it down when demand > capacity."],
+["om2-5","OM2","In the P&G Blois shampoo example, which capacity-to-demand ratio minimised total cost?",["About 1.2","About 1.0","About 1.5","About 2.0"],"C:D ≈ 1.19 gave the lowest capacity + storage cost ($1.25m) versus $1.87m at 1.02 and $1.31m at 1.35."],
+["om2-6","OM2","The three “enemies” of operational excellence are…",["Variability, waste and inflexibility","Variety, inventory and cost","Demand, supply and price","Quality, speed and cost"],"Variability (demand, activity times), waste (resources beyond customer need) and inflexibility (supply–demand mismatch)."],
+["om2-7","OM2","Mean activity time is 10 min with a standard deviation of 15 min. Variability is…",["High (c = 1.5)","Low (c = 0.67)","Moderate (c = 1.0)","Zero"],"c = σ/μ = 15/10 = 1.5, which is above 1.33, so high."],
+["om2-8","OM2","In the match-box game, each station’s capacity is a dice roll (average 3.5/min). Compared with a fixed 3.5/min, output is…",["Lower, because slow stations starve the next ones and WIP builds up","Exactly the same, because the average is the same","Higher, because some rolls are 6","Impossible to compare"],"Planning on averages overstates output: variability plus dependent stations loses throughput."],
+["om2-9","OM2","Which layout gives the lowest unit cost at high volume?",["Product (line) layout","Fixed-position layout","Functional layout","Cell layout"],"Product layouts: low unit cost for high volume and specialised equipment, but low mix flexibility."],
+["om2-10","OM2","Which layout suits building a passenger jet?",["Fixed-position layout","Product layout","Functional layout","Cell layout"],"The product is too big to move, so resources come to it: fixed-position."],
+["om2-11","OM2","Which is a typical disadvantage of a functional layout?",["Low utilisation, high WIP and complex flow","Very low mix flexibility","Very repetitive work","The product cannot be moved"],"Functional layouts are flexible and robust but suffer low utilisation, high WIP and complex flows."],
+["om2-12","OM2","A sports shop-within-a-department-store is an example of…",["Cell layout","Product layout","Fixed-position layout","Functional layout"],"A cell groups the resources one customer segment needs in one place."],
+["om2-13","OM2","Low volume and high variety point to which layout?",["Fixed-position","Product","Cell","Line"],"Volume–variety matrix: fixed-position (low volume, high variety) → functional → cell → product (high volume, low variety)."],
+["om2-14","OM2","“Should we make or buy this component?” belongs to which OM decision area?",["Supply chain management","Quality management","Layout strategy","Location strategy"],"OM2 critical decisions: make-or-buy and supplier choice sit under supply chain management."],
+
+["om3-1","OM3","Which analytics type answers “What could happen?”",["Predictive","Descriptive","Prescriptive","Diagnostic"],"Descriptive: what happened. Predictive: what could happen. Prescriptive: how should we best respond."],
+["om3-2","OM3","Which analytics type answers “How should we best respond?”",["Prescriptive","Predictive","Descriptive","Exploratory"],"Prescriptive analytics recommends actions, e.g. optimisation."],
+["om3-3","OM3","What is the first step of the CRISP-DM process?",["Understand the business question","Build the model","Prepare the data","Deploy the model"],"Business question → explore data → prepare → model → evaluate → deploy and integrate into decisions."],
+["om3-4","OM3","According to OM3, when does analytics create value?",["Only when a decision-maker makes a decision or takes action","As soon as data is collected","When a dashboard is built","When a model reaches 100% accuracy"],"“For analytics to create any value at all, a decision-maker must make a decision or initiate an action.”"],
+["om3-5","OM3","The CSCMP definition of logistics management covers…",["Forward and reverse flows and storage of goods, services and information","Only outbound transport","Only warehousing","Only purchasing raw materials"],"Logistics plans, implements and controls forward and reverse flow and storage from origin to consumption."],
+["om3-6","OM3","The central trade-off in distribution network design is…",["Supply chain cost vs responsiveness","Quality vs safety","Price vs brand","Speed vs staff flexibility"],"Chopra: the number of stages and locations trades cost against responsiveness."],
+["om3-7","OM3","Which mode suits large bulk shipments at low cost but low speed?",["Water","Air","Road","Rail"],"Water: cost and capacity (+), speed (−). Rail suits heavy freight but has limited network flexibility."],
+["om3-8","OM3","Which transport leg is usually cheaper per unit?",["Inbound: bulk, consolidated shipments to the DC","Outbound: last-mile delivery","Both are equal","The leg with more stops"],"Inbound is bulk and consolidated; outbound is small, fragmented and last-mile."],
+["om3-9","OM3","Suppliers ship to a transit point where goods are re-sorted and sent to buyers without storage. This is…",["Cross-docking","A milk run","Drop-shipping","Intermodal transport"],"Cross-docking: an intermediate transit point, no storage."],
+["om3-10","OM3","One truck collects from several suppliers and delivers to a single buyer. This is…",["A milk run","Cross-docking","Drop-shipping","Postponement"],"A milk run serves one supplier → many buyers or many suppliers → one buyer."],
+["om3-11","OM3","In OM3 (Slack), inventory includes…",["Physical stock, queues of people and databases of information","Only finished goods","Only raw materials","Only items on the balance sheet"],"Inventory = accumulated transformed resources: stock, queues or databases."],
+["om3-12","OM3","Inventory held to insure against uncertainty is called…",["Safety inventory","Cycle inventory","Anticipatory inventory","Pipeline inventory"],"Safety: uncertainty. Cycle: lack of flexibility. Anticipatory: future demand. Batching: the EOQ logic."],
+["om3-13","OM3","In ABC analysis, class A items are typically…",["About 20% of items carrying about 80% of usage value","About 50% of items carrying about 5% of value","About 30% of items carrying about 15% of value","All items above a fixed price"],"A: 20% of items / 80% of value (watch closely). B: 30% / 15%. C: 50% / 5%."],
+["om3-14","OM3","Annual demand is 6,000 units and average stock is 1,000 units. Inventory turnover is…",["6 times a year","0.17 times a year","60 days","1,000 units"],"Turnover = demand ÷ average inventory = 6,000 ÷ 1,000 = 6."],
+["om3-15","OM3","Average stock is 1,000 units and average demand is 25 units a day. Coverage is…",["40 days","25 days","4 days","0.025 days"],"Coverage = average inventory ÷ average demand = 1,000 ÷ 25 = 40 days."],
+["om3-16","OM3","“Fixed quantity, variable period” describes…",["The order point system","Periodic replenishment","The base-stock policy","Just-in-time"],"Order point: order a fixed Q whenever stock hits OP. Periodic: fixed review time, variable quantity."],
+["om3-17","OM3","Average demand 120 units/week, lead time 3 weeks, safety stock 100. The order point is…",["460","360","220","480"],"OP = demand during lead time + safety stock = 120 × 3 + 100 = 460."],
+["om3-18","OM3","The EOQ model minimises…",["The sum of annual ordering and holding costs","The purchase price only","Stock-out costs","Transport costs"],"EOQ balances ordering cost (D/Q × L) against holding cost (Q/2 × h)."],
+["om3-19","OM3","At the EOQ, annual ordering cost compared with annual holding cost is…",["Equal","Twice as high","Half as high","Unrelated"],"At Q*, D/Q × L = Q/2 × h. A quick sanity check for exam answers."],
+["om3-20","OM3","If the cost per order doubles, the EOQ…",["Rises by about 41% (× √2)","Doubles","Halves","Stays the same"],"Q* = √(2DL/h), so doubling L multiplies Q* by √2 ≈ 1.41."],
+["om3-21","OM3","Which is NOT an assumption of the EOQ model?",["Demand varies seasonally","Constant lead time","Constant unit price","No back orders"],"EOQ assumes constant, uniform demand, constant lead time and price, constant order cost, no stock-outs."],
+["om3-22","OM3","D = 3,000 units a year, order cost €50, holding €25 per unit per year. EOQ ≈",["110 units","60 units","245 units","12,000 units"],"√(2 × 3,000 × 50 ÷ 25) = √12,000 ≈ 109.5."],
+["om3-23","OM3","Croissants cost €1, sell for €2 and leftovers are salvaged at €0.20. The critical ratio is…",["0.556","0.444","0.800","0.500"],"Cu = 2 − 1 = 1, Co = 1 − 0.2 = 0.8, so CR = 1 ÷ 1.8 = 0.556."],
+["om3-24","OM3","In the newsvendor model, overage cost Co equals…",["Unit cost − salvage value","Price − unit cost","Price − salvage value","Unit cost + holding cost"],"Co is what an unsold unit loses: cost − salvage. Cu = price − cost."],
+["om3-25","OM3","If the salvage value of leftovers rises, the optimal order quantity…",["Rises or stays the same, because overage cost falls","Falls","Never changes","Becomes zero"],"Higher salvage → lower Co → higher critical ratio → equal or larger Q*."],
+["om3-26","OM3","Over-forecasting demand mainly harms a business by…",["Creating excess inventory and holding costs","Creating stock-outs and lost sales","Causing under-investment in capacity","Losing unsatisfied customers"],"Over-forecasting → too much stock. Under-forecasting → stock-outs and lost sales."],
+["om3-27","OM3","Market-basket analysis to position products in a warehouse is an example of…",["Unsupervised learning","Supervised learning","Reinforcement learning","Descriptive reporting"],"Unsupervised: clustering and market baskets. Supervised: forecasting, downtime prediction. Reinforcement: perishable policies."],
+["om3-28","OM3","Finding good inventory policies for perishable products uses…",["Reinforcement learning","Unsupervised learning","OLAP","A milk run"],"Boute & Udenio: reinforcement learning for perishable inventory and omni-channel stock balance."],
+["om3-29","OM3","Designing products so customisation happens as late as possible is called…",["Postponement","Cross-docking","Centralisation","Pull control"],"Postponement is one of the inventory optimisation strategies in OM3."],
+
+["lean-1","LEAN","Little’s law states…",["WIP = throughput rate × throughput time","Throughput time = WIP × rate","Capacity = WIP ÷ cycle time","Cycle time = rate × WIP"],"Inventory (WIP) = throughput rate (R) × throughput time (T)."],
+["lean-2","LEAN","A ward has 10 births a day; 80% stay 2 days, 20% stay 5 days. Average occupancy is…",["26","20","50","35"],"T = 0.8 × 2 + 0.2 × 5 = 2.6 days; WIP = 10 × 2.6 = 26."],
+["lean-3","LEAN","Holding throughput constant, cutting WIP in half will…",["Halve the throughput (flow) time","Double the throughput time","Not change the throughput time","Halve the throughput rate"],"T = WIP ÷ R: with R fixed, less inventory means shorter flow time."],
+["lean-4","LEAN","The time between the completion of two successive units is the…",["Cycle time","Throughput time","Set-up time","Lead time"],"Cycle time: gap between completions. Throughput (flow) time: entry to exit for one unit."],
+["lean-5","LEAN","The maximum rate at which a process can deliver output is its…",["Capacity","Cycle time","WIP","Flow time"],"Throughput rate is output per time; its maximum is the capacity."],
+["lean-6","LEAN","Which lean waste is called “the worst” because it causes the others?",["Overproduction","Motion","Defects","Waiting"],"Overproduction creates inventory, transport, waiting and more."],
+["lean-7","LEAN","Which is the “new” eighth waste?",["Non-utilised talent (skills)","Over-processing","Transport","Inventory"],"TIMWOODS: transport, inventory, motion, waiting, overproduction, over-processing, defects, skills."],
+["lean-8","LEAN","A customer kept on hold on the phone is which waste?",["Waiting","Transport","Motion","Overproduction"],"From the office waste table: customer on hold = waiting."],
+["lean-9","LEAN","Making extra copies “just in case” is which waste?",["Overproduction","Inventory","Defect","Motion"],"Producing more than needed now = overproduction."],
+["lean-10","LEAN","Running to a photocopier on another floor is which waste?",["Motion","Transport","Waiting","Over-processing"],"People moving unnecessarily = motion. Things moving = transport."],
+["lean-11","LEAN","Documents moving between departments are which waste?",["Transport","Motion","Inventory","Defects"],"Moving things (documents, forms) = transport."],
+["lean-12","LEAN","A cupboard full of office supplies is which waste?",["Inventory","Overproduction","Transport","Waiting"],"Stock beyond need = inventory; files waiting to be worked on too."],
+["lean-13","LEAN","Why does lean deliberately reduce inventory?",["Inventory hides problems; lowering it exposes them so they can be fixed","Inventory is illegal in lean firms","To increase batch sizes","To raise WIP"],"Reduce inventory → see the problems → eliminate them → repeat."],
+["lean-14","LEAN","Who introduced the term “lean” in 1990?",["Womack & Jones","Henry Ford","Taiichi Ohno","F. W. Harris"],"Ford 1915 → Ohno, TPS and Kaizen 1960 → Womack & Jones “Lean” 1990 → JIT confirmed 2000."],
+["lean-15","LEAN","What is the foundation of the lean house?",["Stability","Inventory","Large batches","Overtime"],"“Stability is the foundation of Lean”: human, supply, market and technical sources of instability must be tamed."],
+["lean-16","LEAN","In the ultimate lean factory, production is…",["Pulled by customer demand","Pushed by forecasts","Planned in large batches","Driven by machine utilisation"],"The customer leads production, flow is pulled, activities are balanced, inventory is not needed."],
+["lean-17","LEAN","A value-stream map shows 11 s value-added and 167 s non-value-added time. The value-added share is about…",["6%","94%","15%","11%"],"11 ÷ (11 + 167) = 11 ÷ 178 ≈ 6%."],
+["lean-18","LEAN","One croissant batch takes 60 min to pass through, but a new batch can start every 20 min. 20 min is the…",["Cycle time","Throughput time","Set-up time","Idle time"],"Throughput time = 60 min; cycle time = 20 min between successive batches."],
+["lean-19","LEAN","Compared with BPM, lean management…",["Focuses mainly on manufacturing and removing waste","Covers every organisational process using IT automation","Ignores continuous improvement","Is a type of ERP system"],"Both aim at continuous improvement; BPM is holistic and IT-supported, lean targets waste in value creation."],
+
+["om6-1","OM6","The Brundtland (WCED 1987) definition of sustainable development is…",["Meeting present needs without compromising future generations’ ability to meet theirs","Maximising growth while complying with law","Using only renewable energy","Producing zero emissions"],"World Commission on Environment and Development, 1987."],
+["om6-2","OM6","In the embedded view, business is…",["A subsystem inside society, which sits inside nature","Separate from society and nature","Above society","Equal to nature"],"Nature sets the physical limits; society contains business."],
+["om6-3","OM6","Why is transport central to sustainable operations?",["It accounts for a large share of greenhouse-gas emissions","It is the least regulated industry","It directly controls industrial emissions","It has no alternatives to fossil fuels"],"Transport is the largest GHG source in the US and about 30% of EU-27 CO2."],
+["om6-4","OM6","In 2018, EU-27 transport was about 5% of GDP but what share of CO2?",["About 30%","About 5%","About 60%","About 1%"],"29.7% of overall carbon emissions."],
+["om6-5","OM6","The freight measure most often submitted to COP21 was…",["Modal shift","Electric trucks","Carbon capture","Drone delivery"],"McKinnon 2018: modal shift, yet road-to-rail efforts have largely failed."],
+["om6-6","OM6","Why has rail failed to win freight from road despite subsidies?",["It lacks flexibility in delivery quantity and frequency","It is more expensive than road","It emits more CO2","It is slower than air"],"Rail is cheaper and greener but inflexible; €28bn of EU support (2007–13) didn’t change that."],
+["om6-7","OM6","Current industry practice for combining road and rail is to…",["Ship the stable part of demand by rail and the fluctuating part by road","Ship everything by rail","Ship the peaks by rail","Alternate modes weekly"],"Groothedde et al.: the stable base goes by rail; road absorbs fluctuations."],
+["om6-8","OM6","In the Beer Transportation Game, why judge total logistics cost, not freight rates?",["Inventory and stock-out costs can outweigh the cheaper rail rate","Freight rates are confidential","Rail has no fixed schedule","Emissions are free"],"Holding one FCL costs €136/day against a €50 rail saving per FCL."],
+["om6-9","OM6","Life-cycle assessment measures impacts…",["From cradle to grave: materials, production, use and disposal","Only during use","Only at the factory gate","Only from transport"],"LCA: before-use, in-use and after-use phases (e.g. electric vs combustion cars)."],
+["om6-10","OM6","To separate sustainability from greenwashing, OM6 asks…",["Is better already good?","Is it cheaper?","Is it legal?","Is it popular?"],"Shell at 860 Mt CO2e would be better than 1,377 Mt, but still about 1% of the global carbon budget."],
+["om6-11","OM6","“Relaxing the JIT principle” is which McKinnon decarbonisation lever?",["Improving the utilisation of logistics assets","Reducing demand for logistics","Transitioning to low-carbon energy","Increasing energy efficiency"],"Asset utilisation: consolidate loads, relax JIT, trade freight capacity online."],
+["om6-12","OM6","Shifting freight from air to sea is which lever?",["Shifting to lower-carbon transport modes","Improving asset utilisation","Increasing energy efficiency","Transitioning to low-carbon energy"],"Demand-side lever: shift air → sea and road → rail or waterways."],
+["om6-13","OM6","Which law followed Rana Plaza in Germany?",["LkSG (2023)","Loi de Vigilance (2017)","CSDDD (2024)","GDPR (2018)"],"France: Loi de Vigilance 2017. Germany: LkSG 2023. EU: CSDDD 2024."],
+["om6-14","OM6","In the profit × sustainability 2×2, “Welcome to the real world” is…",["Profitable but unsustainable","Sustainable and profitable","Sustainable but unprofitable","Neither"],"Profitable + sustainable = cherry on the cake; sustainable + unprofitable = nice to have, but…; neither = you’re not serious."],
+["om6-15","OM6","Road: 400 km × 24 t at 75 g per tonne-km. CO2 per container (FCL) is…",["0.72 t","0.20 t","7.2 t","72 kg"],"400 × 24 × 75 g = 720,000 g = 0.72 t. Rail at 21 g gives 0.20 t."],
+["om6-16","OM6","A key feature of the circular economy is…",["Extended product lifecycles with reuse, repair and recycling","Shorter product lifecycles","More disposable products","Less reverse logistics"],"Circular: long-lasting designs, reverse logistics, share/lease/repair, refurbish/recycle."],
+
+["is1-1","IS1","Which statement is correct?",["IT is hardware and software; an IS also includes people, organisation and processes","IT and IS mean the same thing","An IS is only a database","An IS never involves people"],"Business view of an IS: people + organisation + technology solving a business problem."],
+["is1-2","IS1","An information system’s core activities are to…",["Collect, process, store and disseminate information","Buy, sell and ship goods","Code, test and deploy software","Plan, staff and lead"],"Laudon’s definition, supporting decisions, coordination, control, analysis and visualisation."],
+["is1-3","IS1","In the IPO model, output returned to evaluate and refine the input is…",["Feedback","Processing","Environment","Storage"],"Input → processing → output, with feedback."],
+["is1-4","IS1","Raw checkout scans at a supermarket are…",["Data","Information","Knowledge","Wisdom"],"Scans are data; total detergent sales per store is information."],
+["is1-5","IS1","Laudon’s three dimensions of an IS are…",["People, organisation, technology","Input, processing, output","Hardware, software, data","Strategy, structure, systems"],"People (training, attitudes), organisation (hierarchy, processes, culture), technology (hardware, software, data, networks)."],
+["is1-6","IS1","A system that lets staff record hours, request leave and claim expenses is a…",["TPS","MIS","DSS","ESS"],"It records routine transactions (the mock’s HRworks example)."],
+["is1-7","IS1","A monthly report of regions below plan, used by middle managers, is a…",["MIS","TPS","DSS","ESS"],"Predefined periodic and exception reports = MIS."],
+["is1-8","IS1","A voyage-estimation model that runs what-if scenarios for a shipping firm is a…",["DSS","TPS","MIS","ESS"],"Unique problems, analytical model, what-if = DSS (the slide example)."],
+["is1-9","IS1","A CEO dashboard of market share and 5-year trends is an…",["ESS","MIS","TPS","DSS"],"Senior management, long horizon, aggregated internal + external data."],
+["is1-10","IS1","ERP, SCM, CRM and knowledge management systems are…",["Cross-functional systems","Functional systems","Management support systems","Transaction processing systems"],"Three classifications: functional, cross-functional (integrated), management support (TPS/MIS/DSS/ESS)."],
+["is1-11","IS1","Horizontal integration means…",["Linking systems along the value chain, e.g. sales → production → accounting","Feeding planning and control systems with operational data","Integrating with suppliers only","Merging two companies"],"Horizontal: along the value chain between administrative and operational (disposition) systems."],
+["is1-12","IS1","Vertical integration means…",["Feeding planning and control systems with data from administrative and operational systems","Linking systems along the value chain","Buying a supplier","Using one user interface"],"Vertical: upward into planning and control."],
+["is1-13","IS1","Which is a problem of integrated IS?",["Errors propagate into many systems","Data is entered several times","Departments stay isolated","Storage costs rise sharply"],"Problems: error propagation, unprofitable automations, standard vs custom software, complex testing, scarce experts, long payback."],
+["is1-14","IS1","Which is a goal of integrated IS?",["Capture primary data only once","Duplicate data for safety","Keep sub-processes manual","Separate departmental databases"],"Integration cuts manual entry and improves data quality."],
+["is1-15","IS1","At UPS, ORION is used to…",["Optimise drivers’ delivery routes","Print shipping labels","Track employee hours","Manage aircraft maintenance"],"ORION uses algorithms on traffic, weather and stop data to plan routes."],
+
+["is2-1","IS2","Per Dumas et al., a process leads to an outcome of value to…",["At least one customer","The CEO only","Every employee","Shareholders only"],"A process: inter-related events, activities, decisions, actors and objects leading to value for at least one customer."],
+["is2-2","IS2","In the BPM lifecycle, documenting the as-is process happens in…",["Process discovery","Process redesign","Process monitoring","Process identification"],"Identification → discovery (as-is) → analysis → redesign (to-be) → implementation → monitoring."],
+["is2-3","IS2","Proposing a to-be process happens in…",["Process redesign","Process discovery","Process implementation","Process analysis"],"Redesign considers alternatives and proposes the new version."],
+["is2-4","IS2","Process implementation includes…",["Process automation and organisational change management","Only drawing models","Only measuring KPIs","Choosing which processes matter"],"Deploy changes to IS and train and motivate employees."],
+["is2-5","IS2","Business process re-engineering (BPR) is…",["A radical redesign for dramatic improvement","Gradual one-fix-at-a-time improvement","A BPMN symbol","A data-mining method"],"CPI is incremental; BPR uses informational, technological and structural change."],
+["is2-6","IS2","An XOR gateway means…",["Exactly one outgoing path is taken","All paths run in parallel","One or more paths are taken","No path is taken"],"XOR = exclusive decision, e.g. confirm vs reject an order."],
+["is2-7","IS2","Bag X-ray and body scan happen at the same time. Which gateway?",["AND","XOR","OR","Event-based"],"AND = all paths in parallel (airport security example)."],
+["is2-8","IS2","Fulfilling an order from one or several warehouses depending on stock uses…",["An OR (inclusive) gateway","An XOR gateway","An AND gateway","No gateway"],"OR = one or more paths."],
+["is2-9","IS2","Communication between two pools is drawn as…",["A message flow (dashed arrow)","A sequence flow (solid arrow)","A data association","A lane"],"Sequence flows stay within a pool; message flows cross between pools."],
+["is2-10","IS2","How should a BPMN activity be labelled?",["Verb + object, e.g. “Record fault message”","Past participle, e.g. “Fault recorded”","A noun, e.g. “Fault”","A question, e.g. “Fault?”"],"Activities are imperative verb + object; events are object + past participle."],
+["is2-11","IS2","How should an end event be labelled?",["Object + past participle, e.g. “Offer sent”","Verb + object, e.g. “Send offer”","A department name","A gateway condition"],"The HW1 model solution ends with “Offer sent”."],
+["is2-12","IS2","In a modelling language, “syntax” is…",["The rules for how elements may be combined","The meaning of the elements","The set of graphical symbols","The list of elements"],"Vocabulary (elements), syntax (rules), semantics (meaning), notation (symbols)."],
+["is2-13","IS2","In BPMN, pools and lanes represent…",["Resources: organisations and roles","Data stores","Decisions","Events"],"Pool = organisation or participant; lane = role or department."],
+["is2-14","IS2","Process mining (e.g. Celonis) is most useful in which lifecycle stages?",["Analysis and redesign","Identification only","Implementation only","None; it replaces BPM"],"IS2 takeaway: process mining builds process intelligence for analysis and redesign."],
+["is2-15","IS2","Which is a typical end-to-end business process?",["Procure-to-pay","Profit and loss","Balance sheet","Organisation chart"],"Also order-to-cash, quote-to-order, issue-to-resolution, application-to-approval."],
+["is2-16","IS2","Bottom-up process modelling starts from…",["Activities currently running at the lowest level","Corporate strategy","Software use cases","The organisation chart"],"Top-down starts from strategy; bottom-up aggregates current activities."],
+
+["is3-1","IS3","ERP systems…",["Are cross-functional information systems with a central database","Are affordable and easy to implement","Consist of decentralised databases and isolated modules","Digitise but never change processes"],"Mock trap: ERP is cross-functional; it is neither cheap nor decentralised."],
+["is3-2","IS3","The evolution leading to ERP is…",["MRP → MRP II → ERP → cloud ERP","ERP → MRP → CRM","CRM → SCM → ERP","DSS → ESS → ERP"],"Each step adds integration and reach across the supply network."],
+["is3-3","IS3","ERP architecture separates which three layers?",["Presentation, application logic, data management","Input, processing, output","People, organisation, technology","Sales, finance, HR"],"Plus one company-wide IS, one database and one uniform interface."],
+["is3-4","IS3","In SAP S/4HANA, HANA stands for…",["High-performance Analytic Appliance","Hybrid Application Network Architecture","Hosted Accounting and Network App","Human Asset Navigation Application"],"S = Suite, 4 = 4th edition, HANA = the in-memory database."],
+["is3-5","IS3","SAP was founded in…",["Walldorf, Germany, 1972","Redwood City, USA, 1977","Seattle, USA, 1975","Munich, Germany, 1990"],"SAP SE: Walldorf, 1972, the market leader."],
+["is3-6","IS3","A customer master record in SAP is…",["Master data","Transaction data","Organisational data","Metadata"],"Master data: long-lived and seldom changed (customer, material, vendor, GL accounts)."],
+["is3-7","IS3","A sales order in SAP is…",["Transaction data","Master data","Organisational data","Configuration"],"Transaction data records one business event and references master and organisational data."],
+["is3-8","IS3","Company code, plant and storage location are…",["Organisational data","Master data","Transaction data","Big data"],"Organisational data maps the company’s structure."],
+["is3-9","IS3","From a business-process view, implementing ERP means…",["Redesigning processes, changing how people work and integrating systems","Only buying software licences","Only replacing hardware","Keeping every legacy process unchanged"],"Laudon’s three points of the process perspective."],
+["is3-10","IS3","Which is a typical reason a company needs an ERP system?",["Too many separate business systems supporting its processes","It has only one product","It has no customers","It wants more manual data entry"],"Also: changing business model, growth, advanced functionality, compliance gaps."],
+["is3-11","IS3","ERP is called accounting-oriented because it plans the resources needed to…",["Take, make, distribute and account for customer orders","Audit annual reports only","Calculate taxes only","Pay salaries only"],"Definition 2, with a central database reducing redundancy."],
+
+["is4-1","IS4","Video snippets on social media are…",["Unstructured data","Structured data","Raw data","Processed data"],"Judge by the content: video is unstructured (mock MCQ)."],
+["is4-2","IS4","A JSON file is an example of…",["Semi-structured data","Structured data","Unstructured data","Metadata only"],"Structured: databases, barcodes. Semi: JSON, posts with likes. Unstructured: text, video, audio."],
+["is4-3","IS4","Barcodes on products are…",["Structured data","Semi-structured data","Unstructured data","Big data by definition"],"Fixed fields in a fixed format."],
+["is4-4","IS4","The data hierarchy from smallest to largest is…",["Bit → byte → field → record → file → database","Byte → bit → record → field → database → file","Field → bit → byte → file → record → database","Record → field → byte → bit → file → database"],"Bits form bytes, bytes form fields, fields form records, records form files, files form a database."],
+["is4-5","IS4","A DBMS is…",["Software to create and maintain a database and let applications extract data","The data itself","A data warehouse","A spreadsheet"],"Database + DBMS (+ tools) = database system."],
+["is4-6","IS4","Which is a main characteristic of the database approach?",["Support of multiple views of the data","One user at a time","Each program keeps its own files","No concurrency control"],"Also data abstraction and multi-user transaction processing (OLTP)."],
+["is4-7","IS4","A primary key is…",["The unique identifier of each row in a table","An attribute referring to another table","Any text field","The table name"],"Primary key: unique identifier. Foreign key: references another table’s primary key."],
+["is4-8","IS4","A foreign key is…",["An attribute that references the primary key of another table","The unique identifier of a row","An encrypted password","A data type"],"E.g. Supplier_Number in PART referencing SUPPLIER."],
+["is4-9","IS4","In STUDENT, COURSE, ENROLL, BOOK_ADOPTION and TEXT, how many foreign keys are there?",["4","2","3","5"],"Student_ID and Course# in ENROLL; Course# and Book_ISBN in BOOK_ADOPTION."],
+["is4-10","IS4","In Chen notation, a relationship is drawn as…",["A diamond","A rectangle","An oval","A crow’s foot"],"Rectangle = entity, oval = attribute, diamond = relationship."],
+["is4-11","IS4","In Martin (crow’s foot) notation, the crow’s foot means…",["Many","Exactly one","Optional","Primary key"],"A bar means one; the crow’s foot means many."],
+["is4-12","IS4","Normalisation aims to…",["Minimise redundant data and awkward many-to-many relationships","Add duplicate data for speed","Merge all tables into one","Remove primary keys"],"Small, stable, flexible tables; e.g. ORDER split into four relations."],
+["is4-13","IS4","Which relational operation creates a subset of columns?",["Project","Select","Join","Insert"],"Select = rows, project = columns, join = combine tables."],
+["is4-14","IS4","Which relational operation combines data from two tables?",["Join","Project","Select","Delete"],"Join combines related tables, e.g. bike and plant via plant_id."],
+["is4-15","IS4","SELECT * FROM bike WHERE color = 'green'; returns…",["All columns of the green bikes","Only the colour column","All bikes","The number of green bikes"],"* = all columns; WHERE filters the rows."],
+["is4-16","IS4","WHERE name LIKE '%land' finds names that…",["End with “land”","Start with “land”","Have exactly four letters","Contain “land” twice"],"% matches any sequence of characters; '____' would be exactly four characters."],
+["is4-17","IS4","A data mart is…",["A subset of the data warehouse for one function or user group","A transactional database","A single table","An ERP module"],"E.g. a marketing data mart and a controlling data mart fed from the warehouse."],
+["is4-18","IS4","ETL stands for…",["Extract, transform, load","Enter, test, launch","Encrypt, transfer, log","Evaluate, track, link"],"ETL moves data from operational databases into the warehouse and marts."],
+["is4-19","IS4","OLAP is best described as…",["Multidimensional, hypothesis-driven analysis of large data volumes","Online transaction recording","A NoSQL database","A BPMN tool"],"The data cube: product × region × time, rotated to change the view."],
+["is4-20","IS4","Which NoSQL type suits social-network connections?",["Graph database","Key-value store","Column database","Spreadsheet"],"Graph databases store networks of data."],
+["is4-21","IS4","Rules a relational DBMS uses to keep relationships between tables consistent are called…",["Referential integrity","Normalisation","Data mining","Concurrency"],"Listed with ERD and normalisation as general design principles."],
+
+["is5-1","IS5","Which is NOT one of NIST’s five cloud characteristics?",["Fixed long-term licensing","On-demand self-service","Rapid elasticity","Measured service"],"The five: on-demand self-service, ubiquitous network access, resource pooling, rapid elasticity, measured service."],
+["is5-2","IS5","Paying only for the resources you use reflects…",["Measured service","Resource pooling","Ubiquitous access","Self-service"],"Usage is metered and billed."],
+["is5-3","IS5","Office 365 is an example of…",["SaaS","PaaS","IaaS","On-premise software"],"A finished application delivered over the network."],
+["is5-4","IS5","A developer uses a provider’s runtime and tools to build its own app. This is…",["PaaS","SaaS","IaaS","Edge computing"],"E.g. Salesforce Platform / AppExchange, Azure for development and testing."],
+["is5-5","IS5","Renting virtual servers, storage and networking (e.g. AWS compute) is…",["IaaS","SaaS","PaaS","A private network"],"The IT department runs its own systems on rented infrastructure."],
+["is5-6","IS5","Which service model gives the customer the most control?",["IaaS","PaaS","SaaS","They are equal"],"Control rises and ease of setup falls from SaaS to PaaS to IaaS."],
+["is5-7","IS5","Core systems stay in-house; a public cloud adds capacity at peaks. This is…",["A hybrid cloud","A private cloud","A public cloud","Edge computing"],"Hybrid: own infrastructure for core activities, public cloud for less critical work and peaks."],
+["is5-8","IS5","Which organisation most typically prefers a private cloud?",["A bank or government agency","A start-up SaaS firm","A streaming company","A small e-commerce shop"],"Banks, government, healthcare and telcos → private. Start-ups, e-commerce, streaming → public."],
+["is5-9","IS5","Edge computing mainly brings…",["Lower latency and reduced data flows","Higher latency","Fewer security needs","Bigger data centres"],"Trends: edge, green and secure computing."],
+["is5-10","IS5","Which V of big data concerns accuracy and reliability?",["Veracity","Velocity","Variety","Volume"],"Volume = amount, velocity = speed, variety = types, veracity = accuracy."],
+["is5-11","IS5","Which V concerns semi- and unstructured data types?",["Variety","Volume","Velocity","Veracity"],"Variety requires new tools for analysis."],
+["is5-12","IS5","Diagnostic analytics answers…",["Why did it happen?","What happened?","What will happen?","What should we do?"],"Descriptive → diagnostic → predictive → prescriptive."],
+["is5-13","IS5","Prescriptive analytics typically uses…",["Operations research / management science (optimisation)","Only descriptive statistics","Only SQL reporting","Only data entry"],"Statistics for descriptive, machine learning for predictive, OR/MS for prescriptive."],
+["is5-14","IS5","“Data is the new oil” comes with which caveat?",["Only if it is refined by algorithms for an application","Only if stored on-premise","Only if it is structured","Only if it is free"],"Data → algorithm → application → value (earthquake rescue example)."],
+["is5-15","IS5","Who is responsible for cloud security?",["The cloud user and the provider share it","Only the provider","Only the user","Nobody"],"Threats include breaches, hijacked accounts, insiders, DoS and data loss."],
+["is5-16","IS5","The Corona-Warn-App case shows that value creation from big data depends on…",["User adoption","Bigger servers","More sensors","Lower prices"],"Low installation rates limited the app’s value."],
+
+["is6-1","IS6","How do LLM-based chatbots generate text?",["By predicting the next word from the context and their training","By looking up stored answers","By copying web pages","By random guessing"],"Like the “say the same thing” game: predict what comes next from context."],
+["is6-2","IS6","The four key capabilities behind LLMs in IS6 are…",["Data, algorithm, computing power, use case","Input, processing, output, feedback","People, process, technology, data","Volume, velocity, variety, veracity"],"And AI is the co-pilot: the human is the boss."],
+["is6-3","IS6","Which is generative AI?",["A tool that creates a new image from a text prompt","A system that labels a photo as “bicycle”","A credit-scoring classifier","A demand forecast"],"Generative AI creates new content; predictive AI classifies or forecasts."],
+["is6-4","IS6","An image-recognition system that says “this picture shows a bicycle” is…",["Predictive (traditional) AI","Generative AI","A DSS","An ERP system"],"It analyses existing data and creates nothing new."],
+["is6-5","IS6","In ESG, “G” stands for…",["Governance","Growth","Green","Globalisation"],"E: emissions, energy, waste. S: people, safety, diversity, supply chain. G: board, ethics, transparency, compliance."],
+["is6-6","IS6","Which is a reason firms care about ESG performance?",["Better access to capital","Lower product quality","Less transparency","Fewer regulations"],"Also risk management, regulatory compliance and long-term trust."],
+["is6-7","IS6","Under the EU’s CSRD, in-scope companies report sustainability information under…",["ESRS","US GAAP","SOX","ISO 9001"],"European Sustainability Reporting Standards."],
+["is6-8","IS6","IS6’s stance on AI at work is…",["AI is the co-pilot; the human is the boss","AI should decide alone","AI replaces process models","AI is only for IT staff"],"The use case and the human supervisor matter as much as the model."],
+["is6-9","IS6","Which part of the course is NOT examinable?",["The SAP case study","The pre-class videos","The lecture slides","ERDs"],"IS6 slide 25: all content except the SAP case study."]
+];
+
+var CARDS = [
+["OM1","Transformation model","Input resources (transformed: materials, information, customers; transforming: facilities, staff) → transformation process → outputs (products and services) that add value for customers."],
+["OM1","Efficient frontier","The best cost–performance combinations available now. Moving along it is a trade-off; technology, capital or labour push it outward."],
+["OM1","Productivity","Output of the operation ÷ input to the operation."],
+["OM1","Performance criteria","Cost, revenue, quality, speed, reliability, flexibility, variety, sustainability / emissions, digitalisation."],
+["OM2","Three ways to reconcile capacity and demand","Level capacity (inventory buffer), chase demand (flex capacity, e.g. seasonal staff), demand management (shift demand, e.g. happy hour)."],
+["OM2","Three enemies of operational excellence","Variability, waste and inflexibility."],
+["OM2","Coefficient of variation","c = σ/μ. Below 0.75 low, 0.75–1.33 moderate, above 1.33 high."],
+["OM2","Product layout","Line flow; low unit cost at high volume, specialised equipment; low mix flexibility, fragile, repetitive. Paper mill, cafeteria line."],
+["OM2","Functional layout","Similar resources grouped; high flexibility, robust, easy to supervise; low utilisation, high WIP, complex flow. Library, hospital."],
+["OM2","Cell layout","Resources for one segment grouped together; fast throughput, good compromise, motivating; costly to rearrange. Shop-within-a-shop."],
+["OM2","Fixed-position layout","Product stays put, resources come to it; very high flexibility; very high unit cost, hard scheduling. Jet, ship, construction."],
+["OM3","Three types of analytics","Descriptive (what happened?), predictive (what could happen?), prescriptive (how should we best respond?). IS5 adds diagnostic (why?)."],
+["OM3","CRISP-DM","Business question → explore data → prepare data → build model → evaluate → deploy and integrate into decisions."],
+["OM3","Cross-docking vs milk run","Cross-dock: goods pass through a transit point without storage. Milk run: one truck, one supplier → many buyers or many suppliers → one buyer."],
+["OM3","Why hold inventory","Safety (uncertainty), cycle (inflexibility), anticipatory (future demand), batching (EOQ)."],
+["OM3","ABC analysis","A: 20% of items, 80% of usage value. B: 30% / 15%. C: 50% / 5%."],
+["OM3","Turnover and coverage","Turnover = demand ÷ average inventory. Coverage = average inventory ÷ average demand."],
+["OM3","Order point","OP = average demand × lead time + safety stock. Order a fixed Q whenever stock reaches OP."],
+["OM3","Periodic replenishment / base stock","Review at fixed intervals and order up to a fixed level: variable quantity, fixed timing."],
+["OM3","EOQ","Q* = √(2DL/h). TC = PD + L·D/Q + h·Q/2. At Q*, ordering cost = holding cost."],
+["OM3","EOQ assumptions","Constant uniform demand, constant lead time, constant price, holding cost on average inventory, constant order cost, no stock-outs or back orders."],
+["OM3","Newsvendor","F(Q*) = Cu ÷ (Cu + Co), with Cu = price − cost and Co = cost − salvage. Pick the smallest Q whose cumulative probability reaches the ratio."],
+["LEAN","Little’s law","WIP = throughput rate × throughput time. Hold the rate constant and less inventory means shorter flow time."],
+["LEAN","Cycle time vs throughput time","Cycle time: gap between two completions. Throughput (flow) time: entry to exit for one unit."],
+["LEAN","TIMWOODS","Transport, Inventory, Motion, Waiting, Overproduction (the worst), Over-processing, Defects, Skills not used (the new waste)."],
+["LEAN","Inventory hides problems","Lower inventory to expose problems, fix them, repeat."],
+["LEAN","Ultimate lean factory","Customer leads production, pull flow, balanced activities, no inventory needed, strong supplier collaboration."],
+["LEAN","Value-stream map","Tasks, inventories between them and information flows; value-added vs non-value-added time."],
+["OM6","Sustainable development","Meets the needs of the present without compromising future generations’ ability to meet theirs (WCED 1987)."],
+["OM6","Modal shift paradox","Rail is cheaper and greener but inflexible in volume and frequency, so freight stays on the road."],
+["OM6","Synchromodal transport","Stable base by rail, fluctuations by road; a small rise in inventory buys a large shift to rail."],
+["OM6","McKinnon’s five levers","Reduce logistics demand; shift to low-carbon modes; improve asset utilisation; increase energy efficiency; switch to low-carbon energy."],
+["OM6","Life-cycle assessment","Impacts from cradle to grave: before-use (materials, production), in-use, after-use (disposal, recycling)."],
+["OM6","Social sustainability dimensions","Labour conditions, child labour, human rights, health & safety, minority development, inclusion of disabled or marginalised people, gender."],
+["OM6","After Rana Plaza (2013)","Accord (European, continuing), Alliance (North American, discontinued); Loi de Vigilance 2017, LkSG 2023, CSDDD 2024."],
+["IS1","Information system","Interrelated components that collect, process, store and disseminate information to support decisions, coordination, control, analysis and visualisation."],
+["IS1","TPS","Operational level; records routine transactions. Payroll, HRworks, checkout scanning."],
+["IS1","MIS","Middle management; predefined periodic and exception reports. Sales actual vs plan."],
+["IS1","DSS","Middle management / analysts; models and what-if for unique problems. Voyage estimation."],
+["IS1","ESS","Senior management; aggregated internal + external data, dashboards, long horizon."],
+["IS1","Horizontal vs vertical integration","Horizontal: along the value chain between operational systems. Vertical: operational data feeding planning and control."],
+["IS2","BPM lifecycle","Identification → discovery (as-is) → analysis → redesign (to-be) → implementation → monitoring → back to identification."],
+["IS2","CPI vs BPR","Continuous process improvement: incremental fixes. Business process re-engineering: radical redesign."],
+["IS2","XOR / OR / AND","XOR: exactly one path. OR: one or more paths. AND: all paths in parallel."],
+["IS2","Sequence vs message flow","Sequence flow (solid) inside a pool; message flow (dashed) between pools."],
+["IS2","BPMN labels","Activities: verb + object (“Check ingredients”). Events: object + past participle (“Order received”)."],
+["IS2","Process mining","Reconstructs the actual process from system event logs (Celonis); used for analysis and redesign."],
+["IS3","ERP","Integrates a firm’s key processes in one system with one central database and one interface; cross-functional, accounting-oriented."],
+["IS3","SAP data types","Organisational (company code, plant), master (customer, material, vendor), transaction (sales order, invoice)."],
+["IS3","SAP S/4HANA","S = Suite, 4 = 4th edition, HANA = High-performance Analytic Appliance (in-memory database)."],
+["IS4","Structured / semi / unstructured","Structured: databases, barcodes. Semi-structured: JSON, posts with likes. Unstructured: text, video, audio."],
+["IS4","Primary vs foreign key","Primary key: unique row identifier. Foreign key: attribute referencing another table’s primary key."],
+["IS4","Chen notation","Rectangle = entity, oval = attribute (key underlined), diamond = relationship, cardinalities 1 / N / M."],
+["IS4","Normalisation","Restructure tables to remove repeating groups and redundancy and resolve many-to-many relationships."],
+["IS4","Select / project / join","Select: rows meeting criteria. Project: chosen columns. Join: combine related tables."],
+["IS4","Data warehouse vs data mart","Warehouse: current + historical data consolidated from many systems via ETL. Mart: a subset for one function."],
+["IS4","OLAP","Multidimensional, hypothesis-driven analysis; rotate the data cube (product × region × time)."],
+["IS5","NIST cloud characteristics","On-demand self-service, ubiquitous network access, location-independent resource pooling, rapid elasticity, measured service."],
+["IS5","SaaS / PaaS / IaaS","SaaS: finished application (Office 365). PaaS: platform to build apps (Salesforce Platform). IaaS: virtual servers and storage (AWS)."],
+["IS5","Public / private / hybrid","Public: provider serves everyone. Private: one organisation. Hybrid: core in-house, peaks in a public cloud."],
+["IS5","4 Vs of big data","Volume, velocity, variety, veracity."],
+["IS6","Generative vs predictive AI","Generative creates new content from a prompt; predictive classifies or forecasts from existing data."],
+["IS6","LLM key capabilities","Data, algorithm, computing power and a use case; AI is the co-pilot, the human is the boss."],
+["IS6","ESG","Environmental, social, governance. Matters for risk management, access to capital, compliance (CSRD/ESRS) and trust."]
+];
+
+/* Sorting exercises: items are [text, index of the right category] */
+var SORTS = [
+ {id:"s-is", s:"IS1", title:"Which type of information system?", cats:["TPS","MIS","DSS","ESS"], items:[
+  ["Hotel front desk records a check-in","0"],["Weekly report of branches more than 10% below target","1"],["Model testing three warehouse locations under demand scenarios","2"],["CEO dashboard of market share and 5-year trends","3"],["Payroll run","0"],["Monthly sales actual vs plan by region","1"],["What-if: ROI if the factory schedule slips 6 months","2"],["Board view: which products to make in five years","3"]]},
+ {id:"s-data", s:"IS4", title:"Structured, semi-structured or unstructured?", cats:["Structured","Semi-structured","Unstructured"], items:[
+  ["Guest records in a hotel database","0"],["Barcode on a parcel","0"],["JSON file exchanged between apps","1"],["Social-media post with likes and shares","1"],["Podcast episode","2"],["Satellite imagery","2"],["E-book text","2"],["SAP sales order table","0"]]},
+ {id:"s-cloud", s:"IS5", title:"SaaS, PaaS or IaaS?", cats:["SaaS","PaaS","IaaS"], items:[
+  ["Office 365","0"],["Salesforce CRM application","0"],["Salesforce Platform / AppExchange to build your own app","1"],["Azure services for software development and testing","1"],["AWS virtual servers and storage","2"],["Azure computing, storage and networking","2"]]},
+ {id:"s-waste", s:"LEAN", title:"Which lean waste?", cats:["Transport","Inventory","Motion","Waiting","Overproduction","Defects"], items:[
+  ["Making extra copies just in case","4"],["Documents moving between departments","0"],["Supervisor approval delays","3"],["Files waiting to be worked on","1"],["Incorrect customer address","5"],["Running to the photocopier on another floor","2"],["Customer on hold","3"],["Cupboard full of office supplies","1"]]},
+ {id:"s-layout", s:"OM2", title:"Which layout?", cats:["Fixed-position","Functional","Cell","Product"], items:[
+  ["Building a cruise ship","0"],["University library","1"],["Car assembly line","3"],["Sports shop-within-a-store","2"],["Hospital with separate departments","1"],["Paper manufacturing line","3"]]},
+ {id:"s-cap", s:"OM2", title:"Which capacity strategy?", cats:["Level capacity","Chase demand","Demand management"], items:[
+  ["Shampoo plant runs flat out and builds stock for peaks","0"],["Retailer hires temporary staff for Christmas","1"],["Cinema discounts Tuesday tickets","2"],["Restaurant happy hour","2"],["Farm brings in seasonal pickers","1"],["Toy maker produces evenly all year and stores toys for December","0"]]}
+];
+
+/* Mock exams. MCQs reference BANK ids; open questions carry a marking scheme. */
+var MOCKS = {
+ A: {
+  title:"Mock exam A",
+  intro:"Same structure as the real paper: 90 minutes, 90 points. New cases, written for practice.",
+  om:["om1-1","om1-3","om2-2","om2-6","om2-9","om3-1","om3-9","om3-14","om3-19","om3-23","lean-1","lean-6","lean-13","om6-3","om6-6"],
+  is:["is1-6","is1-11","is2-2","is2-6","is2-9","is3-1","is3-6","is4-1","is4-7","is4-10","is4-17","is5-3","is5-10","is6-1","is6-3"],
+  open:[
+   {part:"Part 3 – Operations Management: open questions", qs:[
+    {id:"A3.1", pts:6, q:"Name the three “enemies” of operational excellence. Explain each in one sentence and give an example of each.",
+     m:[[2,"Variability: randomness in demand or activity times creates queues and forces idle excess capacity (e.g. lunch-rush arrivals at a restaurant)."],[2,"Waste: resources used beyond what the customer needs add cost and time but no value (e.g. meals overproduced and thrown away)."],[2,"Inflexibility: capacity can’t follow demand, so customers wait or capacity sits idle (e.g. a fixed number of cooks at peak time)."]]},
+    {id:"A3.2", pts:6, q:"Compare a product layout and a functional layout. Give two advantages and one disadvantage of each, and an example where each fits.",
+     m:[[2,"Product layout advantages: low unit cost at high volume; specialised equipment (e.g. car assembly line)."],[1,"Product layout disadvantage: low mix flexibility, fragile to disruptions, or repetitive work."],[2,"Functional layout advantages: high product and mix flexibility; robust to disruption; easy to supervise (e.g. hospital, library)."],[1,"Functional layout disadvantage: low utilisation, very high WIP, or complex flow."]]},
+    {id:"A3.3", pts:3, q:"A logistics manager says: “Rail is €50 cheaper per container than road, so we ship everything by rail.” Explain why this can be wrong.",
+     m:[[1,"Judge total logistics cost (transport + holding + stock-out), not the freight rate."],[1,"Rail runs fixed volumes on fixed days, so variable demand creates excess stock or stock-outs; one FCL held a day can cost more than the rail saving."],[1,"Better: synchromodal – ship the stable base by rail and the peaks by road."]]}
+   ]},
+   {part:"Part 4 – Operations Management: case study (EOQ)", text:"Brewlin, a coffee roaster in Berlin, buys 36,000 kg of green coffee a year at €5.00 per kg. Placing and receiving an order costs €90. The annual holding cost is 20% of the purchase price.", qs:[
+    {id:"A4.1", pts:4, q:"What is Brewlin’s economic order quantity?",
+     m:[[1,"Formula Q* = √(2DL/h)."],[1,"Holding cost h = 20% × €5.00 = €1.00 per kg per year."],[1,"Substitution √(2 × 36,000 × 90 ÷ 1.00) = √6,480,000."],[1,"Q* ≈ 2,546 kg (about 14 orders a year, one every 26 days)."]]},
+    {id:"A4.2", pts:5, q:"Following the EOQ, what is the minimum total annual cost, including purchasing?",
+     m:[[1,"Purchase cost 36,000 × 5.00 = €180,000."],[1,"Ordering cost (36,000 ÷ 2,546) × 90 ≈ €1,273."],[1,"Holding cost (2,546 ÷ 2) × 1.00 ≈ €1,273."],[1,"Total ≈ €182,546."],[1,"Notes that ordering cost = holding cost at the EOQ (a check)."]]},
+    {id:"A4.3", pts:6, q:"The supplier offers a 4% discount for orders of at least 6,000 kg. Should Brewlin accept? Show the numbers and name one risk.",
+     m:[[1,"New price €4.80, new holding cost €0.96 per kg."],[2,"Purchase €172,800 + ordering (36,000 ÷ 6,000) × 90 = €540 + holding (6,000 ÷ 2) × 0.96 = €2,880."],[2,"Total €176,220 < €182,546, saving about €6,326 a year, so accept."],[1,"One risk: storage space for 6 t, beans ageing / freshness, or cash tied up in stock."]]}
+   ]},
+   {part:"Part 5 – Information Systems: open questions", qs:[
+    {id:"A5.1", pts:8, q:"Explain TPS, MIS, DSS and ESS. For each, name the main user and give an example from a hotel chain.",
+     m:[[2,"TPS: operational staff, records routine transactions (e.g. booking and check-in system)."],[2,"MIS: middle managers, predefined periodic / exception reports (e.g. weekly occupancy vs budget per hotel)."],[2,"DSS: middle managers / analysts, models and what-if for unique problems (e.g. pricing model for a new hotel opening)."],[2,"ESS: senior executives, aggregated internal + external data on dashboards (e.g. CEO view of market share and 5-year trends)."]]},
+    {id:"A5.2", pts:7, q:"A start-up wants to launch a booking app. Explain SaaS, PaaS and IaaS and recommend which it should use.",
+     m:[[2,"SaaS: finished application used over the network, least control, easiest (e.g. Office 365, Salesforce CRM)."],[2,"PaaS: runtime and tools to build your own applications (e.g. Salesforce Platform, Azure dev & test)."],[2,"IaaS: virtual servers, storage and networking, most control (e.g. AWS, Azure compute)."],[1,"Recommendation with reason: PaaS for the app (build fast, scale elastically, no servers to run); SaaS for office tools / CRM."]]}
+   ]},
+   {part:"Part 6 – Information Systems: case study (ERD)", text:"VoltShare, a car-sharing start-up, wants a database. Customers reserve electric cars online. Each reservation is made by one customer for one car. A customer can make many reservations and a car can be reserved many times. Each car is based at one station, and a station hosts several cars.", figure:"erdCar", qs:[
+    {id:"A6.1", pts:3, q:"“Customer” is an entity. Give a suitable primary key and two realistic attributes.",
+     m:[[1,"Primary key: Customer_ID."],[2,"Two attributes, e.g. name, email, driving-licence number, phone."]]},
+    {id:"A6.2", pts:12, q:"Draw the ERD in Chen notation with entities, attributes, primary keys, relationships and cardinalities. State your assumptions.",
+     m:[[4,"Four entities, each with a primary key: CUSTOMER (Customer_ID), RESERVATION (Reservation_ID), CAR (Car_ID), STATION (Station_ID)."],[2,"Realistic attributes as ovals, e.g. start, end, price; model, plate, battery level; address, capacity."],[3,"Three named relationship diamonds: makes, for, based at."],[2,"Cardinalities: CUSTOMER 1 – N RESERVATION; RESERVATION N – 1 CAR; CAR N – 1 STATION."],[1,"Assumptions stated (e.g. one customer per reservation). Also accepted: RESERVATION as an M:N relationship between CUSTOMER and CAR with start/end as relationship attributes."]]}
+   ]}
+  ]
+ },
+ B: {
+  title:"Mock exam B",
+  intro:"A second full paper with different emphasis: newsvendor case and a BPMN case.",
+  om:["om1-4","om1-6","om2-3","om2-7","om2-11","om3-3","om3-7","om3-12","om3-17","om3-21","om3-26","lean-2","lean-8","om6-9","om6-11"],
+  is:["is1-8","is1-13","is2-5","is2-10","is2-14","is3-2","is3-8","is4-2","is4-9","is4-13","is4-19","is5-5","is5-7","is5-12","is6-5"],
+  open:[
+   {part:"Part 3 – Operations Management: open questions", qs:[
+    {id:"B3.1", pts:6, q:"Name the three types of business analytics from OM3. State the question each answers and give an operations example of each.",
+     m:[[2,"Descriptive – what has happened? (e.g. last month’s stock-outs by product)."],[2,"Predictive – what could happen? (e.g. machine-learning demand forecast for next week)."],[2,"Prescriptive – how should we best respond? (e.g. optimisation of order quantities or delivery routes)."]]},
+    {id:"B3.2", pts:4, q:"Name four of the eight lean wastes and give an office example of each.",
+     m:[[1,"e.g. Waiting – customer on hold, approval delays."],[1,"e.g. Transport – documents moved between departments."],[1,"e.g. Overproduction – extra copies just in case."],[1,"e.g. Defects – wrong customer address, incorrect salary processing. (Also motion, inventory, over-processing, unused skills.)"]]},
+    {id:"B3.3", pts:5, q:"State Little’s law. A walk-in clinic sees 48 patients in an 8-hour day and each patient spends 1.5 hours inside on average. How many patients are inside on average? What happens to the time spent inside if the clinic halves the number of patients inside without changing throughput?",
+     m:[[1,"WIP = throughput rate × throughput time."],[1,"Rate = 48 ÷ 8 = 6 patients per hour."],[2,"WIP = 6 × 1.5 = 9 patients."],[1,"Halving WIP at the same rate halves the time inside to 0.75 h."]]}
+   ]},
+   {part:"Part 4 – Operations Management: case study (newsvendor)", text:"Pain Doré bakes baguettes every morning. Each costs €0.40 to make and sells for €1.20. Unsold baguettes go to a farm at €0.10 each. Daily demand is 100 (20%), 120 (30%), 140 (30%) or 160 (20%).", qs:[
+    {id:"B4.1", pts:4, q:"Calculate the underage cost and the overage cost.",
+     m:[[2,"Cu = price − cost = 1.20 − 0.40 = €0.80."],[2,"Co = cost − salvage = 0.40 − 0.10 = €0.30."]]},
+    {id:"B4.2", pts:6, q:"Calculate the critical ratio and the optimal number of baguettes to bake.",
+     m:[[2,"CR = 0.80 ÷ (0.80 + 0.30) = 0.727."],[2,"Cumulative probabilities: F(100) = 0.2, F(120) = 0.5, F(140) = 0.8, F(160) = 1.0."],[2,"Smallest Q with F ≥ 0.727 is 140, so bake 140."]]},
+    {id:"B4.3", pts:3, q:"The farm stops buying leftovers (salvage €0). What happens to the optimal quantity? Explain.",
+     m:[[1,"Co rises to €0.40, so CR = 0.80 ÷ 1.20 = 0.667."],[1,"F(120) = 0.5 < 0.667 ≤ F(140) = 0.8, so Q* stays 140 here."],[1,"In general lower salvage raises overage cost and pushes Q* down (or leaves it unchanged with discrete demand)."]]},
+    {id:"B4.4", pts:2, q:"Give two ways AI could improve this baking decision.",
+     m:[[1,"More accurate daily demand forecasts (weather, holidays, events)."],[1,"Estimating the real demand distribution (CDF) from sales data, or spotting patterns such as holiday surges."]]}
+   ]},
+   {part:"Part 5 – Information Systems: open questions", qs:[
+    {id:"B5.1", pts:6, q:"Distinguish structured, semi-structured and unstructured data. Give an example of each and one management challenge they raise.",
+     m:[[2,"Structured: fixed fields in tables (e.g. hotel guest database, barcodes)."],[2,"Semi-structured: tagged but flexible (e.g. JSON, social posts with likes and shares)."],[2,"Unstructured: no predefined model (e.g. video, audio, text files); needs new tools such as LLMs to analyse."]]},
+    {id:"B5.2", pts:4, q:"Explain the 4 Vs of big data, with one challenge for each.",
+     m:[[1,"Volume: huge amounts, too big for traditional databases."],[1,"Velocity: continuous flow needing fast or real-time processing."],[1,"Variety: semi- and unstructured types need new analysis tools."],[1,"Veracity: accuracy and reliability; cleaning takes most of the analysts’ time."]]},
+    {id:"B5.3", pts:5, q:"Define generative AI in your own words, give an example, and contrast it with predictive (traditional) AI.",
+     m:[[2,"Generative AI creates new content (text, images) in response to a prompt, using models trained on huge data that learn its patterns."],[1,"Example: a prompt produces a brand-new image or a drafted email."],[2,"Predictive AI analyses existing data to classify or forecast (e.g. “this picture shows a bicycle”, a demand forecast) and creates nothing new."]]}
+   ]},
+   {part:"Part 6 – Information Systems: case study (BPMN)", text:"StepShop, an online shoe retailer, handles returns as follows. Customer service receives a return request from the customer and checks whether it is within 30 days. If not, it informs the customer that the request is rejected. If yes, it sends a return label to the customer. When the parcel arrives, the warehouse inspects the shoes. If they are damaged, the warehouse sends them back to the customer. If they are fine, the warehouse restocks them and, at the same time, accounting issues the refund. The process then ends with the return completed.", figure:"bpmnReturns", qs:[
+    {id:"B6.1", pts:5, q:"Identify the pools and lanes, the start and end events, the activities and the gateways.",
+     m:[[1,"Pools: Customer (collapsed) and StepShop with lanes Customer service, Warehouse, Accounting."],[1,"Message start event “Return request received”; end events “Request rejected”, “Shoes returned”, “Return completed”."],[1,"Activities as verb + object: check return period, inform customer, send return label, inspect shoes, send shoes back, restock shoes, issue refund."],[1,"XOR gateways: “Within 30 days?” and “Shoes undamaged?”."],[1,"AND split and join around “Restock shoes” and “Issue refund”."]]},
+    {id:"B6.2", pts:10, q:"Draw the process as a BPMN model.",
+     m:[[2,"Pool and lanes correct; the customer drawn as a separate (collapsed) pool."],[2,"Message flows (dashed) for the request, rejection, return label and parcel; nothing else crosses the pool boundary."],[2,"Sequence flows inside the pool connect every element from start to each end."],[2,"Gateways: both XOR splits with labelled branches; AND split and AND join for parallel restock and refund."],[2,"Naming conventions: activities verb + object, events object + past participle."]]}
+   ]}
+  ]
+ }
+};
+
+</script>
+<script>
+var GEN = (function () {
+  var R = Math.random;
+  function setRng(f) { R = f; }
+  function ri(a, b, step) { step = step || 1; var n = Math.floor((b - a) / step) + 1; return a + step * Math.floor(R() * n); }
+  function pick(arr) { return arr[Math.floor(R() * arr.length)]; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function fmt(x, d) {
+    if (d === undefined) d = 0;
+    return Number(x).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function eur(x, d) { return "€" + fmt(x, d === undefined ? 0 : d); }
+  function num(s) {
+    if (s === null || s === undefined) return NaN;
+    var t = String(s).replace(/[€$%\s]/g, "").replace(/,/g, "");
+    if (t === "") return NaN;
+    return Number(t);
+  }
+  function ok(field, input) {
+    if (field.type === "choice") return String(input) === String(field.ans);
+    var x = num(input);
+    if (!isFinite(x)) return false;
+    var tol = field.abs !== undefined ? field.abs : Math.abs(field.ans) * (field.rel || 0.01);
+    return Math.abs(x - field.ans) <= tol + 1e-9;
+  }
+
+  var D = {};
+
+  D.eoq = { name: "EOQ", make: function () {
+    var Dm = ri(6000, 60000, 500), P = r2(ri(150, 1500, 5) / 100), L = ri(20, 250, 5), r = pick([15, 20, 25, 30]);
+    var h = P * r / 100, Q = Math.sqrt(2 * Dm * L / h), N = Dm / Q, TC = P * Dm + L * Dm / Q + h * Q / 2;
+    return {
+      prompt: "A firm buys <b>" + fmt(Dm) + "</b> units a year at <b>" + eur(P, 2) + "</b> each. Each order costs <b>" + eur(L) + "</b> and annual holding cost is <b>" + r + "%</b> of the price. Find the EOQ, the number of orders a year and the minimum total annual cost including purchasing.",
+      fields: [
+        { id: "q", label: "EOQ Q*", unit: "units", ans: Q, rel: 0.01 },
+        { id: "n", label: "Orders a year", unit: "", ans: N, rel: 0.02 },
+        { id: "tc", label: "Total annual cost", unit: "€", ans: TC, rel: 0.001 }
+      ],
+      steps: [
+        "h = " + r + "% × " + eur(P, 2) + " = " + eur(h, 4) + " per unit per year",
+        "Q* = √(2 × " + fmt(Dm) + " × " + fmt(L) + " ÷ " + fmt(h, 4) + ") = √" + fmt(2 * Dm * L / h) + " = <b>" + fmt(Q, 1) + " units</b>",
+        "Orders a year = " + fmt(Dm) + " ÷ " + fmt(Q, 1) + " = <b>" + fmt(N, 2) + "</b> (one every " + fmt(365 / N, 1) + " days)",
+        "TC = P·D + L·D/Q + h·Q/2 = " + eur(P * Dm) + " + " + eur(L * Dm / Q) + " + " + eur(h * Q / 2) + " = <b>" + eur(TC) + "</b>",
+        "Check: ordering cost = holding cost at Q* (" + eur(L * Dm / Q) + " each)."
+      ]
+    };
+  } };
+
+  D.disc = { name: "EOQ + discount", make: function () {
+    var Dm = ri(8000, 60000, 500), P = r2(ri(150, 1200, 5) / 100), L = ri(30, 250, 5), r = pick([15, 20, 25, 30]);
+    var h = P * r / 100, Q = Math.sqrt(2 * Dm * L / h), TC = P * Dm + L * Dm / Q + h * Q / 2;
+    var d = pick([2, 3, 4, 5]), lot = Math.max(500, Math.round(Q * (1.5 + R() * 4.5) / 500) * 500);
+    var P2 = P * (1 - d / 100), h2 = P2 * r / 100, TC2 = P2 * Dm + L * Dm / lot + h2 * lot / 2;
+    var acc = TC2 < TC;
+    return {
+      prompt: "Annual demand <b>" + fmt(Dm) + "</b> units, price <b>" + eur(P, 2) + "</b>, order cost <b>" + eur(L) + "</b>, holding <b>" + r + "%</b> of price a year. The supplier offers <b>" + d + "% off</b> for orders of at least <b>" + fmt(lot) + "</b> units. Compare total annual costs (including purchasing) and decide.",
+      fields: [
+        { id: "tc1", label: "Total cost at EOQ", unit: "€", ans: TC, rel: 0.001 },
+        { id: "tc2", label: "Total cost with discount", unit: "€", ans: TC2, rel: 0.001 },
+        { id: "dec", label: "Decision", type: "choice", options: ["Accept", "Reject"], ans: acc ? "Accept" : "Reject" }
+      ],
+      steps: [
+        "EOQ: h = " + eur(h, 4) + ", Q* = √(2 × " + fmt(Dm) + " × " + fmt(L) + " ÷ " + fmt(h, 4) + ") = " + fmt(Q, 1),
+        "TC at EOQ = " + eur(P * Dm) + " + " + eur(L * Dm / Q) + " + " + eur(h * Q / 2) + " = <b>" + eur(TC) + "</b>",
+        "Discount price = " + eur(P2, 4) + ", holding = " + eur(h2, 4) + " per unit",
+        "TC with lots of " + fmt(lot) + " = " + eur(P2 * Dm) + " + " + eur(L * Dm / lot) + " + " + eur(h2 * lot / 2) + " = <b>" + eur(TC2) + "</b>",
+        (acc ? "<b>Accept</b>: saves " + eur(TC - TC2) + " a year." : "<b>Reject</b>: costs " + eur(TC2 - TC) + " more a year, because holding the big lots outweighs the price cut.") + " Also weigh storage space, cash tied up and obsolescence."
+      ]
+    };
+  } };
+
+  var DISTS = [[0.1, 0.3, 0.4, 0.2], [0.2, 0.3, 0.3, 0.2], [0.25, 0.25, 0.25, 0.25], [0.15, 0.35, 0.35, 0.15], [0.1, 0.2, 0.4, 0.3], [0.3, 0.4, 0.2, 0.1]];
+  D.news = { name: "Newsvendor", make: function () {
+    var tries = 0, o;
+    do {
+      tries++;
+      var base = pick([20, 40, 50, 80, 100, 120, 200]), step = pick([10, 20, 25, 50]), pr = pick(DISTS);
+      var c = r2(ri(30, 500, 5) / 100), p = r2(Math.round(c * (1.5 + R() * 2) * 20) / 20), s = r2(Math.round(c * R() * 0.6 * 20) / 20);
+      if (p <= c) p = r2(c + 0.5);
+      var cu = p - c, co = c - s, cr = cu / (cu + co), F = 0, cdf = [], qs = null, close = false;
+      for (var i = 0; i < 4; i++) {
+        F += pr[i]; cdf.push(F);
+        if (Math.abs(F - cr) < 0.006) close = true;
+        if (qs === null && F >= cr - 1e-9) qs = base + i * step;
+      }
+      o = { base: base, step: step, pr: pr, c: c, p: p, s: s, cu: cu, co: co, cr: cr, cdf: cdf, qs: qs };
+    } while (close && tries < 20);
+    var levels = o.pr.map(function (q, i) { return fmt(o.base + i * o.step) + " (" + Math.round(q * 100) + "%)"; }).join(", ");
+    return {
+      prompt: "A shop makes a perishable item for <b>" + eur(o.c, 2) + "</b> and sells it for <b>" + eur(o.p, 2) + "</b>. Leftovers are salvaged at <b>" + eur(o.s, 2) + "</b>. Daily demand: " + levels + ". Find Cu, Co, the critical ratio and the optimal quantity.",
+      fields: [
+        { id: "cu", label: "Underage cost Cu", unit: "€", ans: o.cu, abs: 0.005 },
+        { id: "co", label: "Overage cost Co", unit: "€", ans: o.co, abs: 0.005 },
+        { id: "cr", label: "Critical ratio", unit: "", ans: o.cr, abs: 0.006 },
+        { id: "q", label: "Optimal quantity", unit: "units", ans: o.qs, abs: 0 }
+      ],
+      steps: [
+        "Cu = price − cost = " + eur(o.p, 2) + " − " + eur(o.c, 2) + " = <b>" + eur(o.cu, 2) + "</b>",
+        "Co = cost − salvage = " + eur(o.c, 2) + " − " + eur(o.s, 2) + " = <b>" + eur(o.co, 2) + "</b>",
+        "CR = Cu ÷ (Cu + Co) = " + fmt(o.cu, 2) + " ÷ " + fmt(o.cu + o.co, 2) + " = <b>" + fmt(o.cr, 3) + "</b>",
+        "Cumulative probabilities: " + o.cdf.map(function (F, i) { return "F(" + fmt(o.base + i * o.step) + ") = " + fmt(F, 2); }).join(", "),
+        "Smallest quantity with F ≥ " + fmt(o.cr, 3) + " → <b>" + fmt(o.qs) + "</b>"
+      ],
+      meta: o
+    };
+  } };
+
+  D.op = { name: "Order point", make: function () {
+    var weekly = R() < 0.5, d = weekly ? ri(40, 400, 10) : ri(5, 80, 1), lt = weekly ? ri(1, 6) : ri(2, 15), ss = ri(20, 300, 10);
+    var u = weekly ? "week" : "day", op = d * lt + ss;
+    return {
+      prompt: "Average demand is <b>" + fmt(d) + " units per " + u + "</b>, the supply lead time is <b>" + lt + " " + u + "s</b> and safety stock is <b>" + fmt(ss) + "</b> units. What is the order point?",
+      fields: [{ id: "op", label: "Order point", unit: "units", ans: op, abs: 0.5 }],
+      steps: ["OP = demand during lead time + safety stock", "= " + fmt(d) + " × " + lt + " + " + fmt(ss) + " = <b>" + fmt(op) + " units</b>", "Order a fixed quantity every time stock falls to " + fmt(op) + "."]
+    };
+  } };
+
+  var LT = [
+    { ctx: "A walk-in clinic", ru: "patients per hour", tu: "hours", wu: "patients inside", R: function () { return ri(4, 20); }, T: function () { return ri(2, 12) / 4; } },
+    { ctx: "A café", ru: "customers per hour", tu: "minutes", wu: "customers inside", R: function () { return ri(30, 120, 10); }, T: function () { return ri(10, 45, 5); }, f: 60 },
+    { ctx: "A warehouse", ru: "pallets per day", tu: "days", wu: "pallets in stock", R: function () { return ri(50, 400, 10); }, T: function () { return ri(2, 15); } },
+    { ctx: "An ATM queue", ru: "people per minute", tu: "minutes", wu: "people queuing", R: function () { return ri(1, 5); }, T: function () { return ri(2, 8); } }
+  ];
+  D.little = { name: "Little’s law", make: function () {
+    var t = pick(LT), Rv = t.R(), Tv = t.T(), f = t.f || 1, W = Rv * Tv / f, ask = pick(["W", "R", "T"]);
+    var give = {
+      W: t.ctx + " handles <b>" + fmt(Rv) + " " + t.ru + "</b> and each spends <b>" + fmt(Tv, 2) + " " + t.tu + "</b> inside on average. How many " + t.wu + " on average?",
+      R: t.ctx + " has <b>" + fmt(W, 2) + " " + t.wu + "</b> on average and each spends <b>" + fmt(Tv, 2) + " " + t.tu + "</b>. What is the throughput rate in " + t.ru + "?",
+      T: t.ctx + " has <b>" + fmt(W, 2) + " " + t.wu + "</b> on average with a throughput of <b>" + fmt(Rv) + " " + t.ru + "</b>. How long does each spend inside, in " + t.tu + "?"
+    };
+    var ans = { W: W, R: Rv, T: Tv }[ask];
+    var lab = { W: "WIP", R: "Throughput rate", T: "Throughput time" }[ask];
+    var unit = { W: "", R: t.ru, T: t.tu }[ask];
+    var conv = f !== 1 ? " (convert minutes to hours: ÷ 60)" : "";
+    var st = { W: "WIP = R × T = " + fmt(Rv) + " × " + fmt(Tv, 2) + (f !== 1 ? " ÷ 60" : "") + " = <b>" + fmt(W, 2) + "</b>",
+      R: "R = WIP ÷ T = " + fmt(W, 2) + " ÷ " + fmt(Tv, 2) + (f !== 1 ? " × 60" : "") + " = <b>" + fmt(Rv, 2) + "</b>",
+      T: "T = WIP ÷ R = " + fmt(W, 2) + " ÷ " + fmt(Rv) + (f !== 1 ? " × 60" : "") + " = <b>" + fmt(Tv, 2) + "</b>" }[ask];
+    return { prompt: give[ask], fields: [{ id: "x", label: lab, unit: unit, ans: ans, rel: 0.01 }], steps: ["Little’s law: WIP = throughput rate × throughput time" + conv, st] };
+  } };
+
+  D.turn = { name: "Turnover & coverage", make: function () {
+    var A = ri(12, 500) * 1000, turns = ri(3, 30), S = Math.round(A / turns / 10) * 10, tv = A / S, cov = S / (A / 365);
+    return {
+      prompt: "Annual demand is <b>" + fmt(A) + "</b> units and average inventory is <b>" + fmt(S) + "</b> units. Find the inventory turnover and the coverage in days (365-day year).",
+      fields: [{ id: "t", label: "Turnover", unit: "times/yr", ans: tv, rel: 0.01 }, { id: "c", label: "Coverage", unit: "days", ans: cov, rel: 0.01 }],
+      steps: ["Turnover = demand ÷ average inventory = " + fmt(A) + " ÷ " + fmt(S) + " = <b>" + fmt(tv, 2) + " times a year</b>", "Daily demand = " + fmt(A) + " ÷ 365 = " + fmt(A / 365, 1), "Coverage = average inventory ÷ average demand = " + fmt(S) + " ÷ " + fmt(A / 365, 1) + " = <b>" + fmt(cov, 1) + " days</b>"]
+    };
+  } };
+
+  D.cv = { name: "Variability", make: function () {
+    var mu = ri(5, 60), band = pick([0, 1, 2]), c = band === 0 ? ri(10, 70) / 100 : band === 1 ? ri(80, 130) / 100 : ri(140, 250) / 100, sd = Math.round(mu * c * 10) / 10;
+    var cc = sd / mu, cls = cc < 0.75 ? "Low" : cc <= 1.33 ? "Moderate" : "High";
+    return {
+      prompt: "Activity times have a mean of <b>" + fmt(mu) + " min</b> and a standard deviation of <b>" + fmt(sd, 1) + " min</b>. Calculate the coefficient of variation and classify the variability.",
+      fields: [{ id: "c", label: "c = σ/μ", unit: "", ans: cc, abs: 0.01 }, { id: "k", label: "Variability", type: "choice", options: ["Low", "Moderate", "High"], ans: cls }],
+      steps: ["c = " + fmt(sd, 1) + " ÷ " + fmt(mu) + " = <b>" + fmt(cc, 2) + "</b>", "Bands: below 0.75 low, 0.75–1.33 moderate, above 1.33 high → <b>" + cls + "</b>"]
+    };
+  } };
+
+  D.va = { name: "Value-added ratio", make: function () {
+    var va = ri(5, 60), nva = ri(60, 900, 5), pc = va / (va + nva) * 100;
+    return {
+      prompt: "A value-stream map shows <b>" + va + " s</b> of value-added time and <b>" + nva + " s</b> of non-value-added time (waiting, inventory, transport). What share of the lead time adds value?",
+      fields: [{ id: "p", label: "Value-added share", unit: "%", ans: pc, abs: 0.5 }],
+      steps: ["Lead time = " + va + " + " + nva + " = " + (va + nva) + " s", "Share = " + va + " ÷ " + (va + nva) + " = <b>" + fmt(pc, 1) + "%</b> — the rest is waste to attack."]
+    };
+  } };
+
+  D.co2 = { name: "CO2 per shipment", make: function () {
+    var km = ri(200, 1200, 50), t = pick([20, 22, 24, 26]), n = ri(500, 5000, 100);
+    var road = km * t * 75 / 1e6, rail = km * t * 21 / 1e6, save = (road - rail) * n;
+    return {
+      prompt: "A container weighs <b>" + t + " t</b> and travels <b>" + km + " km</b>. Road emits 75 g CO2 per tonne-km, rail 21 g. Find CO2 per container for each mode and the annual saving if <b>" + fmt(n) + "</b> containers a year shift from road to rail.",
+      fields: [{ id: "a", label: "Road CO2 per container", unit: "t", ans: road, rel: 0.01 }, { id: "b", label: "Rail CO2 per container", unit: "t", ans: rail, rel: 0.01 }, { id: "s", label: "Annual saving", unit: "t", ans: save, rel: 0.01 }],
+      steps: ["Road: " + km + " × " + t + " × 75 g = " + fmt(km * t * 75) + " g = <b>" + fmt(road, 3) + " t</b>", "Rail: " + km + " × " + t + " × 21 g = <b>" + fmt(rail, 3) + " t</b>", "Saving = (" + fmt(road, 3) + " − " + fmt(rail, 3) + ") × " + fmt(n) + " = <b>" + fmt(save, 1) + " t a year</b>"]
+    };
+  } };
+
+  D.base = { name: "Base-stock costs", make: function () {
+    var B = ri(10, 25), h = ri(50, 200, 2), p = h * 19, rate = ri(200, 500, 10), dem, k = 0;
+    do { dem = [ri(B - 10, B + 4), ri(B - 10, B + 4), ri(B - 8, B + 5)]; k++; } while (dem.filter(function (d) { return d > B; }).length === 0 && k < 50);
+    dem = dem.map(function (d) { return Math.max(1, d); });
+    var ends = dem.map(function (d) { return B - d; });
+    var inv = ends.reduce(function (s, e) { return s + (e >= 0 ? e * h : -e * p); }, 0) / 3;
+    var tr = dem.reduce(function (s, d) { return s + d; }, 0) * rate / 3;
+    return {
+      prompt: "Base-stock policy with base level <b>" + B + "</b> and lead time 1: each morning stock is back at " + B + " and you order what was sold. Demand over three periods: <b>" + dem.join(", ") + "</b>. Holding costs <b>€" + h + "</b> per unit per period, a backorder <b>€" + fmt(p) + "</b> per unit per period, shipping <b>€" + rate + "</b> per unit. Find the average inventory cost and the average transport cost per period.",
+      fields: [{ id: "i", label: "Average inventory cost", unit: "€", ans: inv, rel: 0.005 }, { id: "t", label: "Average transport cost", unit: "€", ans: tr, rel: 0.005 }],
+      steps: ["End-of-period stock = " + B + " − demand = " + ends.join(", ") + " (negative = backordered)",
+        "Inventory cost = (" + ends.map(function (e) { return e >= 0 ? e + "×" + h : (-e) + "×" + fmt(p); }).join(" + ") + ") ÷ 3 = <b>" + eur(inv) + "</b>",
+        "Orders = demand; transport = (" + dem.join(" + ") + ") × " + rate + " ÷ 3 = <b>" + eur(tr) + "</b>",
+        "Total logistics cost = " + eur(inv + tr) + " per period."]
+    };
+  } };
+
+  function eoqCalc(Dm, P, L, rPct) {
+    var h = P * rPct / 100, Q = Math.sqrt(2 * Dm * L / h);
+    return { h: h, Q: Q, N: Dm / Q, ord: L * Dm / Q, hold: h * Q / 2, TC: P * Dm + L * Dm / Q + h * Q / 2 };
+  }
+  function lotCost(Dm, P, L, rPct, lot, dPct) {
+    var P2 = P * (1 - dPct / 100), h2 = P2 * rPct / 100;
+    return { P2: P2, TC: P2 * Dm + L * Dm / lot + h2 * lot / 2, buy: P2 * Dm, ord: L * Dm / lot, hold: h2 * lot / 2 };
+  }
+  function newsCalc(levels, probs, p, c, s) {
+    var cu = p - c, co = c - s, cr = cu / (cu + co), F = 0, cdf = [], q = null;
+    levels.forEach(function (d, i) { F += probs[i]; cdf.push(F); if (q === null && F >= cr - 1e-9) q = d; });
+    var ep = levels.map(function (Q) {
+      var e = 0; levels.forEach(function (d, i) { e += probs[i] * (Math.min(Q, d) * p + Math.max(Q - d, 0) * s); }); return e - Q * c;
+    });
+    return { cu: cu, co: co, cr: cr, cdf: cdf, q: q, ep: ep };
+  }
+
+  return { D: D, ok: ok, num: num, fmt: fmt, eur: eur, setRng: setRng, eoqCalc: eoqCalc, lotCost: lotCost, newsCalc: newsCalc };
+})();
+
+</script>
+<script>
+{
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]));
+const F = GEN.fmt;
+const KEY = "omis-trainer-v1";
+const fresh = () => ({q: {}, d: {}, g: {}, m: {}, known: {}, ms: {}});
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+let saveTimer = null;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 200); }
+
+const Q = {};
+BANK.forEach(b => { Q[b[0]] = {id: b[0], s: b[1], q: b[2], o: b[3], e: b[4]}; });
+const OMK = ["OM1", "OM2", "OM3", "LEAN", "OM6"], ISK = ["IS1", "IS2", "IS3", "IS4", "IS5", "IS6"];
+const SN = {}; SESSIONS.forEach(s => { SN[s.k] = s; });
+const lab = k => k === "LEAN" ? "OM4–5" : k;
+const LET = ["A", "B", "C", "D"];
+
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(arr, r) { r = r || Math.random; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function order(id, salt) { return shuffle([0, 1, 2, 3], salt ? rng(hash(id + salt)) : Math.random); }
+function record(id, ok) { const r = S.q[id] || {n: 0, c: 0}; r.n++; if (ok) r.c++; r.last = ok ? 1 : 0; S.q[id] = r; save(); renderTop(); }
+
+/* ---------- header: stats and mastery map ---------- */
+function mastery(k) {
+  if (k === "CALC") {
+    let n = 0, c = 0; Object.keys(S.d).forEach(t => { n += S.d[t].n; c += S.d[t].c; });
+    return {pct: n ? Math.round(100 * c / n) : 0, sub: n ? c + " of " + n + " drills right" : "10 drill types"};
+  }
+  const qs = BANK.filter(b => b[1] === k);
+  const good = qs.filter(b => S.q[b[0]] && S.q[b[0]].last === 1).length, seen = qs.filter(b => S.q[b[0]]).length;
+  return {pct: Math.round(100 * good / qs.length), sub: seen ? good + " of " + qs.length + " right" : qs.length + " questions"};
+}
+function renderTop() {
+  $("#map").innerHTML = SESSIONS.map(s => { const m = mastery(s.k); return `<button class="tile" data-tile="${s.k}" style="--p:${m.pct}%"><span class="tk">${lab(s.k)}</span><span class="tt">${esc(s.t)}</span><span class="bar"><i></i></span><span class="ts"><b>${m.pct}%</b><span class="sx"> · ${m.sub}</span></span></button>`; }).join("");
+  let n = 0, c = 0; Object.keys(S.q).forEach(id => { n += S.q[id].n; c += S.q[id].c; });
+  const best = p => S.m[p] ? S.m[p].best + "/90" : "–";
+  $("#stats").innerHTML = `<span><b>${F(n)}</b>answers given</span><span><b>${n ? Math.round(100 * c / n) + "%" : "–"}</b>correct</span><span><b>${best("A")}</b>best on mock A</span><span><b>${best("B")}</b>best on mock B</span>`;
+}
+
+/* ---------- router ---------- */
+const VIEWS = {quiz: () => { renderQuizControls(); startQuiz(QZ.mode); }, drills: renderDrills, diagrams: renderDiagrams, mock: renderMock, cards: renderCards};
+const shown = {};
+function route() {
+  let v = location.hash.slice(1); if (!VIEWS[v]) v = "quiz";
+  Object.keys(VIEWS).forEach(k => { $("#v-" + k).hidden = k !== v; });
+  $$("nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  if (!shown[v]) { shown[v] = true; VIEWS[v](); }
+  if (v === "drills") { drawEOQ(); }
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- quiz ---------- */
+const QZ = {sel: "ALL", mode: "ten", list: [], i: 0, right: 0, answered: null, missed: []};
+function pool(sel) { return BANK.filter(b => sel === "ALL" || (sel === "OM" ? OMK.includes(b[1]) : sel === "IS" ? ISK.includes(b[1]) : b[1] === sel)).map(b => b[0]); }
+function weakness(id) { const r = S.q[id]; if (!r) return 0.5; if (r.last === 0) return 0; return r.c / r.n; }
+function startQuiz(mode, ids) {
+  QZ.mode = mode;
+  if (!ids) {
+    if (mode === "exam") ids = shuffle(pool("OM")).slice(0, 15).concat(shuffle(pool("IS")).slice(0, 15));
+    else if (mode === "weak") ids = shuffle(pool(QZ.sel)).sort((a, b) => weakness(a) - weakness(b)).slice(0, 10);
+    else if (mode === "all") ids = shuffle(pool(QZ.sel));
+    else ids = shuffle(pool(QZ.sel)).slice(0, 10);
+  }
+  QZ.list = ids.map(id => ({id: id, ord: order(id)})); QZ.i = 0; QZ.right = 0; QZ.answered = null; QZ.missed = [];
+  renderQuizControls(); renderQuestion();
+}
+function renderQuizControls() {
+  const opts = [["ALL", "Everything", "All 175 questions"], ["OM", "All OM", "Operations Management"], ["IS", "All IS", "Information Systems"]].concat(OMK.concat(ISK).map(k => [k, lab(k), SN[k].t]));
+  $("#qz-sess").innerHTML = "<span class=\"meta\">Topic</span>" + opts.map(o => `<button class="chip" data-sel="${o[0]}" title="${esc(o[2])}" aria-pressed="${QZ.sel === o[0] && QZ.mode !== "exam"}">${esc(o[1])}</button>`).join("");
+  const modes = [["ten", "10 questions"], ["weak", "My weak spots"], ["all", "Every question"], ["exam", "Exam mix: 15 OM + 15 IS"]];
+  $("#qz-modes").innerHTML = "<span class=\"meta\">Set</span>" + modes.map(m => `<button class="chip" data-mode="${m[0]}" aria-pressed="${QZ.mode === m[0]}">${m[1]}</button>`).join("");
+}
+function renderQuestion() {
+  const box = $("#qz-body");
+  if (!QZ.list.length) { box.innerHTML = "<div class=\"card\">No questions in this set.</div>"; return; }
+  if (QZ.i >= QZ.list.length) { renderQuizEnd(); return; }
+  const it = QZ.list[QZ.i], q = Q[it.id], a = QZ.answered;
+  const opts = it.ord.map((oi, pos) => {
+    let cls = "";
+    if (a !== null) { if (oi === 0) cls = " right"; else if (pos === a) cls = " wrong"; }
+    return `<button class="opt${cls}" data-pos="${pos}"${a !== null ? " disabled" : ""}><span class="k">${LET[pos]}</span><span>${esc(q.o[oi])}</span></button>`;
+  }).join("");
+  let fb = "";
+  if (a !== null) {
+    const good = it.ord[a] === 0;
+    fb = `<div class="fb${good ? "" : " no"}"><b>${good ? "Right." : "Not quite. The answer is " + LET[it.ord.indexOf(0)] + ": " + esc(q.o[0]) + "."}</b> ${esc(q.e || "")}</div><div class="gap"></div><button class="btn" id="qz-next">${QZ.i + 1 < QZ.list.length ? "Next question" : "See my score"}</button>`;
+  }
+  box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><span class="meta">Question ${QZ.i + 1} of ${QZ.list.length} · ${lab(q.s)} ${esc(SN[q.s].t)}</span><span class="meta">${QZ.right} right so far</span></div><div class="prog" style="margin-top:8px"><i style="width:${100 * QZ.i / QZ.list.length}%"></i></div><p class="qtext">${esc(q.q)}</p><div class="opts">${opts}</div>${fb}</div>`;
+}
+function answer(pos) {
+  if (QZ.answered !== null || QZ.i >= QZ.list.length) return;
+  const it = QZ.list[QZ.i], good = it.ord[pos] === 0;
+  QZ.answered = pos; if (good) QZ.right++; else QZ.missed.push(it.id);
+  record(it.id, good); renderQuestion();
+  const n = $("#qz-next"); if (n) n.focus({preventScroll: true});
+}
+function nextQ() { if (QZ.answered === null) return; QZ.i++; QZ.answered = null; renderQuestion(); }
+function renderQuizEnd() {
+  const n = QZ.list.length, pct = Math.round(100 * QZ.right / n);
+  const miss = QZ.missed.map(id => `<li><b>${esc(Q[id].q)}</b><br><span class="right-t">${esc(Q[id].o[0])}</span> <span class="meta">${lab(Q[id].s)}</span></li>`).join("");
+  $("#qz-body").innerHTML = `<div class="card"><div class="row" style="gap:18px;align-items:baseline"><span class="score">${QZ.right}/${n}</span><span>${pct}% right${QZ.mode === "exam" ? ", which would be " + QZ.right + " of the 30 multiple-choice points" : ""}</span></div>${miss ? `<h3 style="margin-top:16px">Review what you missed</h3><ol>${miss}</ol>` : "<p>Clean sheet.</p>"}<div class="row">${QZ.missed.length ? "<button class=\"btn\" id=\"qz-retry\">Retry the ones I missed</button>" : ""}<button class="btn ghost" id="qz-new">New set</button></div></div>`;
+}
+$("#qz-sess").addEventListener("click", e => { const b = e.target.closest("[data-sel]"); if (!b) return; QZ.sel = b.dataset.sel; startQuiz(QZ.mode === "exam" ? "ten" : QZ.mode); });
+$("#qz-modes").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) startQuiz(b.dataset.mode); });
+$("#qz-body").addEventListener("click", e => {
+  const o = e.target.closest(".opt"); if (o && !o.disabled) { answer(Number(o.dataset.pos)); return; }
+  if (e.target.closest("#qz-next")) nextQ();
+  else if (e.target.closest("#qz-retry")) startQuiz(QZ.mode, QZ.missed.slice());
+  else if (e.target.closest("#qz-new")) startQuiz(QZ.mode);
+});
+$("#map").addEventListener("click", e => {
+  const t = e.target.closest("[data-tile]"); if (!t) return;
+  const k = t.dataset.tile;
+  if (k === "CALC") { location.hash = "#drills"; }
+  else { QZ.sel = k; QZ.mode = "ten"; location.hash = "#quiz"; if (shown.quiz) startQuiz("ten"); }
+  $("main").scrollIntoView({behavior: "smooth", block: "start"});
+});
+
+/* ---------- drills: explorers ---------- */
+const EX = {D: 20000, P: 2.85, L: 100, r: 20, lot: 4000, d: 5};
+function ctl(pre, id, label, min, max, step, val) {
+  return `<label for="${pre}-${id}">${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-k="${id}" aria-label="${label} slider"><input type="number" id="${pre}-${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-k="${id}">`;
+}
+function renderEOQ() {
+  $("#eoq-x").innerHTML = `<h3>EOQ explorer</h3><p class="note">Starts on the mock exam’s Fortnex copper-wire case.</p><div class="ctl" style="margin-top:10px">${ctl("ex", "D", "Annual demand", 1000, 100000, 500, EX.D)}${ctl("ex", "P", "Price per unit (€)", 0.5, 50, 0.05, EX.P)}${ctl("ex", "L", "Cost per order (€)", 5, 500, 5, EX.L)}${ctl("ex", "r", "Holding (% of price)", 5, 50, 1, EX.r)}</div><div id="ex-out"></div><div class="fig" id="ex-fig"></div><h3 style="margin-top:16px;font-size:17px">Quantity discount offer</h3><div class="ctl" style="margin-top:8px">${ctl("ex", "lot", "Minimum lot", 100, 100000, 100, EX.lot)}${ctl("ex", "d", "Discount (%)", 0, 20, 0.5, EX.d)}</div><div id="ex-disc"></div>`;
+}
+function updEOQ() {
+  const e = GEN.eoqCalc(EX.D, EX.P, EX.L, EX.r);
+  $("#ex-out").innerHTML = `<div class="row" style="align-items:baseline;gap:12px;margin-top:14px"><span class="big">Q* = ${F(e.Q)}</span><span class="meta">units per order</span></div><div class="kpis"><div class="kpi">Orders a year<b>${F(e.N, 1)}</b></div><div class="kpi">Days between orders<b>${F(365 / e.N, 1)}</b></div><div class="kpi">Ordering cost<b>${GEN.eur(e.ord)}</b></div><div class="kpi">Holding cost<b>${GEN.eur(e.hold)}</b></div><div class="kpi">Total incl. purchase<b>${GEN.eur(e.TC)}</b></div></div>`;
+  const P2 = EX.P * (1 - EX.d / 100), h2 = P2 * EX.r / 100, Qp = Math.sqrt(2 * EX.D * EX.L / h2), qd = Math.max(EX.lot, Qp);
+  const lc = {buy: P2 * EX.D, ord: EX.L * EX.D / qd, hold: h2 * qd / 2}; lc.TC = lc.buy + lc.ord + lc.hold;
+  const diff = e.TC - lc.TC, acc = diff > 0;
+  $("#ex-disc").innerHTML = `<div class="scroll" style="margin-top:10px"><table class="res"><thead><tr><th>€ per year</th><th class="n">At EOQ (${F(e.Q)})</th><th class="n">With discount (${F(qd)})</th></tr></thead><tbody><tr><td>Purchase</td><td class="n">${GEN.eur(EX.P * EX.D)}</td><td class="n">${GEN.eur(lc.buy)}</td></tr><tr><td>Ordering</td><td class="n">${GEN.eur(e.ord)}</td><td class="n">${GEN.eur(lc.ord)}</td></tr><tr><td>Holding</td><td class="n">${GEN.eur(e.hold)}</td><td class="n">${GEN.eur(lc.hold)}</td></tr><tr class="tot"><td>Total</td><td class="n">${GEN.eur(e.TC)}</td><td class="n">${GEN.eur(lc.TC)}</td></tr></tbody></table></div><p style="margin-top:8px"><b class="${acc ? "right-t" : "wrong-t"}">${acc ? "Accept the discount" : "Reject the discount"}</b>: ${acc ? "saves " + GEN.eur(diff) : "costs " + GEN.eur(-diff) + " more"} a year.${Qp > EX.lot ? " The lot is below the EOQ at the lower price, so you’d order " + F(Qp) + "." : ""}</p>`;
+  drawEOQ();
+}
+function ticks(a, b, n) {
+  const step0 = (b - a) / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+  const step = (r >= 7.5 ? 10 : r >= 3.5 ? 5 : r >= 1.5 ? 2 : 1) * mag, out = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(Number(v.toFixed(8)));
+  return out;
+}
+const short = v => v >= 1e6 ? F(v / 1e6, 1) + "m" : v >= 1e4 ? F(v / 1e3) + "k" : F(v);
+function drawEOQ() {
+  const s = $("#ex-fig"); if (!s) return;
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const e = GEN.eoqCalc(EX.D, EX.P, EX.L, EX.r);
+  const m = {l: 54, r: 14, t: 14, b: 40}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const qmax = e.Q * 2.5, ymax = (e.ord + e.hold) * 2.1;
+  const X = q => m.l + q / qmax * iw, Y = v => m.t + ih - Math.min(v, ymax) / ymax * ih;
+  const hold = q => e.h * q / 2, ord = q => EX.L * EX.D / q;
+  const path = f => { let d = ""; for (let i = 0; i <= 120; i++) { const q = qmax * (0.03 + 0.97 * i / 120); d += (i ? "L" : "M") + X(q).toFixed(1) + " " + Y(f(q)).toFixed(1); } return d; };
+  let g = "";
+  ticks(0, ymax, 4).forEach(v => { g += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axt" x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${short(v)}</text>`; });
+  ticks(0, qmax, W < 520 ? 3 : 5).forEach(v => { g += `<text class="axt" x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${short(v)}</text>`; });
+  g += `<text class="axt" x="${m.l + iw / 2}" y="${H - 4}" text-anchor="middle">Order quantity Q (€ per year on the vertical axis)</text>`;
+  g += `<path class="c-hold" d="${path(hold)}"/><path class="c-ord" d="${path(ord)}"/><path class="c-tot" d="${path(q => hold(q) + ord(q))}"/>`;
+  g += `<line class="c-q" x1="${X(e.Q)}" x2="${X(e.Q)}" y1="${m.t}" y2="${m.t + ih}"/><circle cx="${X(e.Q)}" cy="${Y(e.ord + e.hold)}" r="5" style="fill:var(--vi)"/>`;
+  g += `<text class="lbl" x="${X(qmax) - 4}" y="${Y(hold(qmax) + ord(qmax)) - 10}" text-anchor="end" style="fill:var(--vi)">Total</text>`;
+  g += `<text class="lbl" x="${X(qmax) - 4}" y="${Y(hold(qmax)) + 20}" text-anchor="end" style="fill:var(--gold2)">Holding h·Q/2</text>`;
+  g += `<text class="lbl" x="${X(qmax * 0.06) + 10}" y="${m.t + 14}" style="fill:var(--teal)">Ordering L·D/Q</text>`;
+  g += `<text class="lbl" x="${X(e.Q) + 8}" y="${Y(e.ord + e.hold) + 24}" style="fill:var(--ink)">Q* = ${F(e.Q)}</text>`;
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ordering, holding and total cost curves with the EOQ marked">${g}</svg>`;
+}
+
+const NVP = {
+  cro: {name: "Croissants (OM3 slide)", lv: [1, 2, 3, 4], pr: [0.25, 0.25, 0.25, 0.25], p: 2, c: 1, s: 0.2},
+  bag: {name: "Baguettes (mock B case)", lv: [100, 120, 140, 160], pr: [0.2, 0.3, 0.3, 0.2], p: 1.2, c: 0.4, s: 0.1},
+  san: {name: "Sandwiches (practice question)", lv: [20, 30, 40, 50], pr: [0.1, 0.3, 0.4, 0.2], p: 6, c: 2.5, s: 0}
+};
+const NX = {pre: "cro", p: 2, c: 1, s: 0.2};
+function renderNV() {
+  $("#nv-x").innerHTML = `<h3>Newsvendor explorer</h3><p class="note">Starts on the OM3 croissant problem. The critical ratio picks the quantity with the highest expected profit.</p><select class="sel" id="nv-pre" aria-label="Case" style="margin:10px 0">${Object.keys(NVP).map(k => `<option value="${k}"${k === NX.pre ? " selected" : ""}>${esc(NVP[k].name)}</option>`).join("")}</select><div class="ctl">${ctl("nv", "p", "Price (€)", 0.1, 10, 0.05, NX.p)}${ctl("nv", "c", "Unit cost (€)", 0.05, 10, 0.05, NX.c)}${ctl("nv", "s", "Salvage (€)", 0, 10, 0.05, NX.s)}</div><div id="nv-out"></div>`;
+}
+function updNV() {
+  const P = NVP[NX.pre], out = $("#nv-out");
+  if (!(NX.s < NX.c && NX.c < NX.p)) { out.innerHTML = "<p class=\"wrong-t\" style=\"margin-top:12px\">The model needs salvage &lt; cost &lt; price.</p>"; return; }
+  const r = GEN.newsCalc(P.lv, P.pr, NX.p, NX.c, NX.s), mx = Math.max.apply(null, r.ep.map(v => Math.max(v, 0))) || 1;
+  const rows = P.lv.map((q, i) => `<div class="hbar${q === r.q ? " best" : ""}"><span>Q = ${F(q)}</span><span class="num">${F(P.pr[i], 2)}</span><span class="num">${F(r.cdf[i], 2)}</span><span class="hb"><i style="width:${Math.max(0, r.ep[i]) / mx * 100}%"></i></span><span class="num">${GEN.eur(r.ep[i], 2)}</span></div>`).join("");
+  out.innerHTML = `<div class="row" style="align-items:baseline;gap:12px;margin-top:14px"><span class="big">Q* = ${F(r.q)}</span><span class="meta">Cu = ${GEN.eur(r.cu, 2)}, Co = ${GEN.eur(r.co, 2)}, CR = ${F(r.cu, 2)} ÷ ${F(r.cu + r.co, 2)} = <b>${F(r.cr, 3)}</b></span></div><div style="margin-top:10px"><div class="hbar meta"><span>Bake</span><span class="num">P(D)</span><span class="num">F(Q)</span><span>Expected profit</span><span></span></div>${rows}</div><p class="note" style="margin-top:8px">Q* is the first quantity whose cumulative probability F(Q) reaches the critical ratio, and it has the highest expected profit.</p>`;
+}
+function bindPairs(root, obj, after) {
+  root.addEventListener("input", e => {
+    const t = e.target, k = t.dataset && t.dataset.k; if (!k) return;
+    const v = Number(t.value); if (!isFinite(v)) return;
+    obj[k] = v;
+    $$(`[data-k="${k}"]`, root).forEach(x => { if (x !== t) x.value = v; });
+    after();
+  });
+}
+
+/* ---------- drills: generated problems ---------- */
+const DR = {type: "eoq", p: null, checked: false};
+function renderDrills() {
+  renderEOQ(); renderNV(); updNV(); updEOQ();
+  bindPairs($("#eoq-x"), EX, updEOQ);
+  bindPairs($("#nv-x"), NX, updNV);
+  $("#nv-x").addEventListener("change", e => { if (e.target.id !== "nv-pre") return; NX.pre = e.target.value; const P = NVP[NX.pre]; NX.p = P.p; NX.c = P.c; NX.s = P.s; renderNV(); updNV(); });
+  const ro = new ResizeObserver(() => drawEOQ()); ro.observe($("#ex-fig"));
+  newDrill(DR.type);
+}
+function newDrill(t) { DR.type = t; DR.p = GEN.D[t].make(); DR.checked = false; renderDrill(); }
+function renderDrill() {
+  const st = S.d[DR.type];
+  const types = Object.keys(GEN.D).map(k => `<button class="chip" data-dt="${k}" aria-pressed="${k === DR.type}">${esc(GEN.D[k].name)}</button>`).join("");
+  const fields = DR.p.fields.map((f, i) => {
+    const inp = f.type === "choice" ? `<select class="inp sel" id="df-${i}"><option value="">Choose…</option>${f.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>` : `<input class="inp" id="df-${i}" inputmode="decimal" autocomplete="off">`;
+    return `<div class="field" id="dfw-${i}"><label for="df-${i}">${esc(f.label)}${f.unit ? ` <span class="u">(${esc(f.unit)})</span>` : ""}</label>${inp}<div class="note" id="dfm-${i}"></div></div>`;
+  }).join("");
+  $("#drill").innerHTML = `<h3>Drill: ${esc(GEN.D[DR.type].name)}</h3><div class="row" style="margin:10px 0 14px">${types}</div><p class="prompt">${DR.p.prompt}</p><div class="fields">${fields}</div><div class="row"><button class="btn" id="dr-check">Check</button><button class="btn ghost" id="dr-show">Show working</button><button class="btn ghost" id="dr-new">New numbers</button><span class="meta">${st ? st.c + " of " + st.n + " right on this drill" : "Round sensibly; small rounding differences are accepted."}</span></div><div id="dr-steps"></div>`;
+}
+const fmtAns = f => { const a = Math.abs(f.ans); return F(f.ans, a >= 1000 ? 0 : a >= 100 ? 1 : a >= 1 ? 2 : 3); };
+function logDrill(good) { if (DR.checked) return; DR.checked = true; const r = S.d[DR.type] || {n: 0, c: 0}; r.n++; if (good) r.c++; S.d[DR.type] = r; save(); renderTop(); }
+function checkDrill() {
+  let all = true;
+  DR.p.fields.forEach((f, i) => {
+    const v = $("#df-" + i).value, good = GEN.ok(f, v);
+    if (!good) all = false;
+    const w = $("#dfw-" + i); w.classList.toggle("right", good); w.classList.toggle("wrong", !good);
+    $("#dfm-" + i).innerHTML = good ? "<span class=\"right-t\">Right</span>" : (String(v).trim() === "" ? "Enter a value" : "<span class=\"wrong-t\">Not yet</span>");
+  });
+  logDrill(all);
+  if (all) showSteps(true);
+}
+function showSteps(won) {
+  logDrill(false);
+  $("#dr-steps").innerHTML = `<div class="fb${won ? "" : " no"}" style="margin-top:14px"><b>${won ? "All right. Here is the working to compare:" : "Worked solution"}</b><ol class="steps">${DR.p.steps.map(s => `<li>${s}</li>`).join("")}</ol><p class="note">Answers: ${DR.p.fields.map(f => esc(f.label) + " = " + (f.type === "choice" ? esc(f.ans) : fmtAns(f))).join(" · ")}</p></div>`;
+}
+$("#drill").addEventListener("click", e => {
+  const b = e.target.closest("[data-dt]"); if (b) { newDrill(b.dataset.dt); return; }
+  if (e.target.closest("#dr-check")) checkDrill();
+  else if (e.target.closest("#dr-show")) showSteps(false);
+  else if (e.target.closest("#dr-new")) newDrill(DR.type);
+});
+$("#drill").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("inp")) { e.preventDefault(); checkDrill(); } });
+
+/* ---------- SVG drawing helpers ---------- */
+function svgStart(w, h, pid, label, minw) {
+  return `<svg class="dg" viewBox="0 0 ${w} ${h}" style="min-width:${minw}px;max-width:${Math.round(w * 1.12)}px" role="img" aria-label="${esc(label)}"><defs><marker id="${pid}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-ah"/></marker><marker id="${pid}m" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1L11 6L1 11z" class="dg-mh"/></marker></defs>`;
+}
+const T = (x, y, s, cls, anc) => `<text class="${cls || "dg-t"}" x="${x}" y="${y}" text-anchor="${anc === "s" ? "start" : anc || "middle"}">${esc(s)}</text>`;
+function task(x, y, w, h, lines) { let s = `<rect class="dg-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`; const cy = y + h / 2; lines.forEach((l, i) => { s += T(x + w / 2, cy - (lines.length - 1) * 8 + 4 + i * 16, l); }); return s; }
+function blank(cx, cy, l) { return `<circle class="dg-bl" cx="${cx}" cy="${cy}" r="12"/><text class="dg-blt" x="${cx}" y="${cy + 4}" text-anchor="middle">${esc(l)}</text>`; }
+function gw(cx, cy, type, bl) {
+  let s = `<polygon class="dg-box" points="${cx - 22},${cy} ${cx},${cy - 22} ${cx + 22},${cy} ${cx},${cy + 22}"/>`;
+  if (bl) return s + blank(cx, cy, bl);
+  if (type === "x") s += `<path class="dg-ln" style="stroke-width:3" d="M${cx - 8} ${cy - 8}L${cx + 8} ${cy + 8}M${cx + 8} ${cy - 8}L${cx - 8} ${cy + 8}"/>`;
+  if (type === "+") s += `<path class="dg-ln" style="stroke-width:3" d="M${cx} ${cy - 11}V${cy + 11}M${cx - 11} ${cy}H${cx + 11}"/>`;
+  return s;
+}
+function ev(cx, cy, kind, msg) {
+  let s = `<circle class="${kind === "end" ? "dg-end" : "dg-ev"}" cx="${cx}" cy="${cy}" r="16"/>`;
+  if (kind === "inter") s += `<circle class="dg-ev" cx="${cx}" cy="${cy}" r="12"/>`;
+  if (msg) s += `<rect class="dg-ln" x="${cx - 7}" y="${cy - 5}" width="14" height="10"/><path class="dg-ln" d="M${cx - 7} ${cy - 5}L${cx} ${cy + 1}L${cx + 7} ${cy - 5}"/>`;
+  return s;
+}
+const seq = (d, p) => `<path class="dg-ln" d="${d}" marker-end="url(#${p}a)"/>`;
+const msgf = (d, p) => `<path class="dg-ln dg-msg" d="${d}" marker-end="url(#${p}m)"/>`;
+function poolR(x, y, w, h, name) { if (h < 80) return `<rect class="dg-pool" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="dg-b" x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle">${esc(name)}</text>`; return `<rect class="dg-pool" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="dg-band" x="${x}" y="${y}" width="28" height="${h}"/><text class="dg-b" transform="translate(${x + 19} ${y + h / 2}) rotate(-90)" text-anchor="middle">${esc(name)}</text>`; }
+function laneR(x, y, w, h, name) { return `<rect class="dg-pool" x="${x}" y="${y}" width="${w}" height="${h}"/><rect class="dg-band" x="${x}" y="${y}" width="26" height="${h}"/><text class="dg-s" transform="translate(${x + 17} ${y + h / 2}) rotate(-90)" text-anchor="middle">${esc(name)}</text>`; }
+const ent = (cx, cy, w, n) => `<rect class="dg-box" x="${cx - w / 2}" y="${cy - 22}" width="${w}" height="44" rx="2"/>` + T(cx, cy + 5, n, "dg-b");
+const rel = (cx, cy, hw, n) => `<polygon class="dg-box" points="${cx - hw},${cy} ${cx},${cy - 28} ${cx + hw},${cy} ${cx},${cy + 28}"/>` + T(cx, cy + 4, n);
+const attr = (cx, cy, rx, n, pk) => `<ellipse class="dg-box" cx="${cx}" cy="${cy}" rx="${rx}" ry="15"/><text class="dg-t" x="${cx}" y="${cy + 4}" text-anchor="middle" style="font-size:12px${pk ? ";text-decoration:underline" : ""}">${esc(n)}</text>`;
+const ln = (x1, y1, x2, y2) => `<line class="dg-ln" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const cardT = (x, y, v) => T(x, y, v, "dg-c");
+
+function svgPizza(rev) {
+  const p = "pz"; let s = svgStart(940, 400, p, "BPMN model of the pizzeria order process", 760);
+  s += poolR(10, 10, 920, 56, "Customer") + poolR(10, 96, 920, 294, "Pizzeria");
+  s += msgf("M80 66V242", p) + T(90, 150, "Phone order", "dg-s", "s");
+  s += ev(80, 260, "start", true) + T(80, 296, "Order received", "dg-s");
+  s += seq("M96 260H120", p) + task(120, 235, 120, 50, ["Check", "ingredients"]);
+  s += seq("M240 260H268", p) + gw(290, 260, "x", rev ? null : "1");
+  s += seq("M290 238V165H340", p) + T(282, 205, "No", "dg-s", "end");
+  s += task(340, 140, 120, 50, ["Inform", "customer"]) + seq("M460 165H504", p) + ev(520, 165, "end") + T(520, 199, "Order rejected", "dg-s");
+  s += rev ? msgf("M400 140V68", p) : `<path class="dg-q" d="M400 140V68"/>` + blank(414, 104, "4");
+  s += seq("M312 260H348", p) + T(330, 252, "Yes", "dg-s");
+  s += gw(370, 260, "+", rev ? null : "2");
+  s += seq("M392 260H430", p) + task(430, 235, 120, 50, ["Bake pizza"]);
+  s += seq("M370 282V340H430", p) + task(430, 315, 120, 50, ["Prepare", "invoice"]);
+  s += seq("M550 260H588", p) + seq("M550 340H610V282", p) + gw(610, 260, "+", rev ? null : "3");
+  s += seq("M632 260H650", p) + task(650, 235, 120, 50, ["Deliver pizza"]);
+  s += msgf("M710 235V68", p) + T(720, 150, "Pizza", "dg-s", "s");
+  s += seq("M770 260H824", p) + ev(840, 260, "end") + (rev ? T(840, 296, "Pizza delivered", "dg-s") : blank(840, 300, "5"));
+  return s + "</svg>";
+}
+function svgHosp(rev) {
+  let s = svgStart(760, 440, "hs", "ERD of the hospital case", 620);
+  s += ln(255, 150, 334, 150) + ln(426, 150, 505, 150) + ln(190, 172, 190, 212) + ln(190, 268, 190, 308) + ln(570, 172, 570, 212) + ln(570, 268, 570, 308);
+  s += ln(100, 85, 150, 128) + ln(190, 75, 190, 128) + ln(280, 85, 230, 128) + ln(480, 85, 530, 128) + ln(570, 75, 570, 128) + ln(665, 85, 610, 128);
+  s += ln(150, 352, 95, 395) + ln(230, 352, 225, 395) + ln(545, 352, 510, 395) + ln(595, 352, 630, 395);
+  s += ent(190, 150, 130, "DOCTOR") + ent(570, 150, 130, "PATIENT") + ent(190, 330, 160, "SPECIALIZATION") + ent(570, 330, 130, "DIAGNOSIS");
+  s += rel(380, 150, 46, "sees") + rel(190, 240, 46, "has") + rel(570, 240, 46, "has");
+  s += attr(100, 70, 46, "Doctor_ID", 1) + attr(190, 60, 32, "Name") + attr(280, 70, 34, "Phone");
+  s += attr(480, 70, 46, "Patient_ID", 1) + attr(570, 60, 32, "Name") + attr(665, 70, 52, "Insurance_no");
+  s += attr(95, 410, 42, "Spec_ID", 1) + attr(225, 410, 52, "Description") + attr(510, 410, 34, "Code", 1) + attr(630, 410, 38, "Details");
+  const A = ["M", "N", "N", "1", "1", "N"], pos = [[290, 140], [470, 140], [206, 198], [206, 292], [586, 198], [586, 292]];
+  pos.forEach((q, i) => { s += rev ? cardT(q[0], q[1], A[i]) : blank(q[0], q[1] - 5, "abcdef"[i]); });
+  return s + "</svg>";
+}
+function svgCar() {
+  let s = svgStart(760, 470, "cs", "Model ERD for the car-sharing case", 620);
+  s += ln(162, 170, 196, 170) + ln(284, 170, 315, 170) + ln(465, 170, 490, 170) + ln(570, 170, 605, 170) + ln(660, 192, 660, 262) + ln(660, 318, 660, 378);
+  s += ln(55, 95, 85, 148) + ln(145, 85, 125, 148) + ln(60, 250, 85, 192) + ln(150, 250, 125, 192);
+  s += ln(330, 95, 370, 148) + ln(420, 85, 410, 148) + ln(340, 250, 370, 192) + ln(430, 250, 410, 192);
+  s += ln(620, 95, 640, 148) + ln(705, 90, 685, 148) + ln(560, 247, 630, 192) + ln(566, 385, 598, 395) + ln(556, 436, 598, 410);
+  s += ent(100, 170, 124, "CUSTOMER") + ent(390, 170, 150, "RESERVATION") + ent(660, 170, 110, "CAR") + ent(660, 400, 124, "STATION");
+  s += rel(240, 170, 44, "makes") + rel(530, 170, 40, "for") + rel(660, 290, 50, "based at");
+  s += attr(55, 80, 48, "Customer_ID", 1) + attr(145, 70, 30, "Name") + attr(60, 265, 32, "Email") + attr(150, 265, 44, "Licence_no");
+  s += attr(330, 80, 58, "Reservation_ID", 1) + attr(420, 70, 28, "Start") + attr(340, 265, 26, "End") + attr(430, 265, 30, "Price");
+  s += attr(620, 80, 36, "Car_ID", 1) + attr(705, 75, 34, "Model") + attr(555, 262, 30, "Plate") + attr(520, 380, 46, "Station_ID", 1) + attr(520, 440, 38, "Address");
+  s += cardT(178, 160, "1") + cardT(300, 160, "N") + cardT(478, 160, "N") + cardT(590, 160, "1") + cardT(674, 236, "N") + cardT(674, 362, "1");
+  return s + "</svg>";
+}
+function svgReturns() {
+  const p = "rt"; let s = svgStart(1240, 560, p, "Model BPMN for the shoe returns case", 980);
+  s += poolR(10, 10, 1220, 50, "Customer") + poolR(10, 90, 1220, 460, "StepShop");
+  s += laneR(38, 90, 1192, 150, "Customer service") + laneR(38, 240, 1192, 160, "Warehouse") + laneR(38, 400, 1192, 150, "Accounting");
+  s += msgf("M100 60V182", p) + ev(100, 200, "start", true) + T(100, 232, "Request received", "dg-s");
+  s += seq("M116 200H140", p) + task(140, 178, 110, 44, ["Check return", "period"]);
+  s += seq("M250 200H278", p) + gw(300, 200, "x") + T(290, 172, "Within 30 days?", "dg-s", "end");
+  s += seq("M300 178V125H340", p) + T(308, 150, "No", "dg-s", "s") + task(340, 103, 110, 44, ["Inform", "customer"]);
+  s += msgf("M395 103V62", p) + T(403, 84, "Rejection", "dg-s", "s") + seq("M450 125H484", p) + ev(500, 125, "end") + T(500, 160, "Request rejected", "dg-s");
+  s += seq("M322 200H520", p) + T(334, 192, "Yes", "dg-s", "s") + task(520, 178, 110, 44, ["Send return", "label"]);
+  s += msgf("M575 178V62", p) + T(583, 120, "Return label", "dg-s", "s");
+  s += seq("M630 200H670V285H704", p) + msgf("M720 60V267", p) + T(728, 150, "Parcel", "dg-s", "s") + ev(720, 285, "inter", true) + T(720, 318, "Parcel received", "dg-s");
+  s += seq("M736 285H760", p) + task(760, 263, 110, 44, ["Inspect", "shoes"]) + seq("M870 285H898", p) + gw(920, 285, "x") + T(908, 256, "Undamaged?", "dg-s", "end");
+  s += seq("M942 285H980", p) + T(950, 277, "No", "dg-s", "s") + task(980, 263, 110, 44, ["Send shoes", "back"]);
+  s += msgf("M1035 263V62", p) + T(1043, 150, "Shoes", "dg-s", "s") + seq("M1090 285H1134", p) + ev(1150, 285, "end") + T(1150, 318, "Shoes returned", "dg-s");
+  s += seq("M920 307V338", p) + T(928, 328, "Yes", "dg-s", "s") + gw(920, 360, "+");
+  s += seq("M942 360H980", p) + task(980, 338, 110, 44, ["Restock", "shoes"]);
+  s += seq("M920 382V475H980", p) + task(980, 453, 110, 44, ["Issue", "refund"]);
+  s += seq("M1090 360H1150V453", p) + seq("M1090 475H1128", p) + gw(1150, 475, "+");
+  s += seq("M1172 475H1194", p) + ev(1210, 475, "end") + T(1226, 509, "Return completed", "dg-s", "end");
+  return s + "</svg>";
+}
+
+/* ---------- diagram exercises ---------- */
+const GW = ["XOR (exclusive)", "AND (parallel)", "OR (inclusive)"], CARDOPT = ["1", "N / M (many)"];
+const BL = {
+  pz: [
+    {l: "1", q: "Gateway after “Check ingredients”", opts: GW, a: 0, why: "Exactly one branch is taken: ingredients are either missing or not."},
+    {l: "2", q: "Gateway before baking and invoicing", opts: GW, a: 1, why: "Both tasks run at the same time: AND split."},
+    {l: "3", q: "Gateway after baking and invoicing", opts: GW, a: 1, why: "Delivery waits for both branches: AND join."},
+    {l: "4", q: "Arrow from “Inform customer” to the customer", opts: ["Message flow (dashed)", "Sequence flow (solid)"], a: 0, why: "It crosses between two pools, so it must be a message flow."},
+    {l: "5", q: "Label of the final end event", opts: ["Pizza delivered", "Deliver pizza", "Delivery?"], a: 0, why: "Events are object + past participle; activities are verb + object."}
+  ],
+  hs: [
+    {l: "a", q: "DOCTOR side of “sees”", opts: CARDOPT, a: -1, why: "Your assumption decides: M if a patient can see several doctors (M:N), 1 if each patient has one doctor. Write it down."},
+    {l: "b", q: "PATIENT side of “sees”", opts: CARDOPT, a: 1, why: "A doctor sees several patients."},
+    {l: "c", q: "DOCTOR side of “has” (specialization)", opts: CARDOPT, a: 1, why: "Many doctors can share one specialization."},
+    {l: "d", q: "SPECIALIZATION side of “has”", opts: CARDOPT, a: 0, why: "Each doctor has one specialization."},
+    {l: "e", q: "PATIENT side of “has” (diagnosis)", opts: CARDOPT, a: 0, why: "Each diagnosis record belongs to one patient."},
+    {l: "f", q: "DIAGNOSIS side of “has”", opts: CARDOPT, a: 1, why: "A patient has one or several diagnoses."}
+  ]
+};
+const DGS = {pz: {}, hs: {}, lcPool: [], lcSeq: [], lcDone: false, sorts: {}};
+const LC = ["Process identification", "Process discovery", "Process analysis", "Process redesign", "Process implementation", "Process monitoring"];
+function renderDiagrams() {
+  DGS.lcPool = shuffle(LC);
+  $("#dg-body").innerHTML = `<div class="card" id="ex-pz"></div><div class="gap"></div><div class="card" id="ex-hs"></div><div class="gap"></div><div class="card" id="ex-lc"></div><div class="gap"></div><h3>Sorting sprints</h3><p class="lead">Quick classification sets: the kind of judgement the multiple-choice parts test.</p><div class="grid2" id="ex-sorts"></div>`;
+  renderBlanks("pz"); renderBlanks("hs"); renderLc(); renderSorts();
+}
+function renderBlanks(id) {
+  const st = DGS[id], B = BL[id], rev = st.rev;
+  const head = id === "pz"
+    ? "<h3>BPMN: complete the pizzeria model</h3><p class=\"note\">A customer phones in an order. The pizzeria checks the ingredients. If some are missing it informs the customer; otherwise it bakes the pizza and prepares the invoice at the same time, then delivers. Choose what belongs in each gold blank.</p>"
+    : "<h3>ERD: fill in the cardinalities (the mock’s hospital case)</h3><p class=\"note\">A doctor has a specialization, a doctor sees several patients, and each patient has one or several diagnoses. In Chen notation the number next to an entity says how many of it relate to one instance on the other side.</p>";
+  const fig = id === "pz" ? svgPizza(rev) : svgHosp(rev);
+  const sel = B.map((b, i) => `<div id="${id}-b${i}"${st.marked && st.marked[i] !== undefined ? ` class="${st.marked[i] ? "right" : "wrong"}"` : ""}><label for="${id}-s${i}"><b>${esc(b.l)}</b> ${esc(b.q)}</label><select id="${id}-s${i}" data-bl="${id}" data-i="${i}"><option value="">Choose…</option>${b.opts.map((o, j) => `<option value="${j}"${st[i] === String(j) ? " selected" : ""}>${esc(o)}</option>`).join("")}</select><div class="note">${st.marked && st.marked[i] !== undefined ? (st.marked[i] ? "Right. " + esc(b.why) : rev ? esc(b.why) : "Not yet.") : ""}</div></div>`).join("");
+  const sc = st.marked ? st.marked.filter(Boolean).length + " of " + B.length + " right" : "";
+  $("#ex-" + id).innerHTML = `${head}<div class="scroll" style="margin-top:10px">${fig}</div><div class="blanks">${sel}</div><div class="row"><button class="btn" data-bc="${id}">Check</button><button class="btn ghost" data-br="${id}">Show model answer</button><button class="btn ghost" data-bz="${id}">Reset</button><span class="meta">${sc}</span></div>`;
+}
+function checkBlanks(id) {
+  const st = DGS[id], B = BL[id];
+  st.marked = B.map((b, i) => st[i] !== undefined && st[i] !== "" && (b.a === -1 || Number(st[i]) === b.a));
+  const right = st.marked.filter(Boolean).length, r = S.g[id] || {n: 0, best: 0};
+  r.n++; r.best = Math.max(r.best, right); S.g[id] = r; save();
+  renderBlanks(id);
+}
+function revealBlanks(id) { const st = DGS[id]; BL[id].forEach((b, i) => { st[i] = String(b.a === -1 ? 1 : b.a); }); st.rev = true; st.marked = BL[id].map(() => true); renderBlanks(id); }
+function renderLc() {
+  const left = DGS.lcPool.filter(x => !DGS.lcSeq.includes(x));
+  let res = "";
+  if (DGS.lcDone) {
+    const right = DGS.lcSeq.filter((x, i) => x === LC[i]).length;
+    res = `<div class="fb${right === 6 ? "" : " no"}"><b>${right} of 6 in the right place.</b> The cycle: ${LC.join(" → ")} → back to identification. Discovery documents the as-is process; redesign proposes the to-be.</div>`;
+  }
+  $("#ex-lc").innerHTML = `<h3>BPM lifecycle: put the six stages in order</h3><p class="note">Click the stages in the order they happen, starting with the first.</p><div class="row" style="margin-top:10px">${left.map(x => `<button class="chip" data-lc="${esc(x)}">${esc(x)}</button>`).join("") || "<span class=\"meta\">All six placed.</span>"}</div><div class="seq">${DGS.lcSeq.map((x, i) => `<span>${i + 1}. ${esc(x)}</span>`).join("")}</div><div class="row"><button class="btn" data-lcc="1"${DGS.lcSeq.length < 6 ? " disabled" : ""}>Check</button><button class="btn ghost" data-lcu="1">Undo</button><button class="btn ghost" data-lcr="1">Start again</button></div>${res}`;
+}
+function renderSorts() { $("#ex-sorts").innerHTML = SORTS.map(sortHtml).join(""); }
+function sortHtml(so) {
+  const st = DGS.sorts[so.id] || (DGS.sorts[so.id] = {a: {}, checked: false});
+  const wide = so.cats.length > 4 ? " style=\"grid-template-columns:minmax(0,1fr)\"" : "";
+  const rows = so.items.map((it, i) => {
+    const sel = st.a[i], good = String(sel) === String(it[1]);
+    const cls = st.checked ? (good ? " right" : " wrong") : "";
+    return `<div class="sortrow${cls}"${wide}><span>${esc(it[0])}</span><div class="seg">${so.cats.map((c, j) => `<button data-so="${so.id}" data-i="${i}" data-j="${j}" aria-pressed="${String(sel) === String(j)}">${esc(c)}</button>`).join("")}</div>${st.checked && !good ? `<div class="fix">Answer: ${esc(so.cats[Number(it[1])])}</div>` : ""}</div>`;
+  }).join("");
+  const sc = st.checked ? so.items.filter((it, i) => String(st.a[i]) === String(it[1])).length + " of " + so.items.length + " right" : "";
+  return `<div class="card" id="so-${so.id}"><h3>${esc(so.title)}</h3><p class="note">${lab(so.s)} · ${esc(SN[so.s].t)}</p>${rows}<div class="row" style="margin-top:12px"><button class="btn" data-soc="${so.id}">Check</button><button class="btn ghost" data-sor="${so.id}">Reset</button><span class="meta">${sc}</span></div></div>`;
+}
+$("#dg-body").addEventListener("change", e => { const s = e.target.closest("[data-bl]"); if (s) DGS[s.dataset.bl][s.dataset.i] = s.value; });
+$("#dg-body").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.bc) checkBlanks(d.bc);
+  else if (d.br) revealBlanks(d.br);
+  else if (d.bz) { DGS[d.bz] = {}; renderBlanks(d.bz); }
+  else if (d.lc) { if (!DGS.lcSeq.includes(d.lc)) DGS.lcSeq.push(d.lc); DGS.lcDone = false; renderLc(); }
+  else if (d.lcu) { DGS.lcSeq.pop(); DGS.lcDone = false; renderLc(); }
+  else if (d.lcr) { DGS.lcSeq = []; DGS.lcPool = shuffle(LC); DGS.lcDone = false; renderLc(); }
+  else if (d.lcc) { DGS.lcDone = true; const right = DGS.lcSeq.filter((x, i) => x === LC[i]).length, r = S.g.lc || {n: 0, best: 0}; r.n++; r.best = Math.max(r.best, right); S.g.lc = r; save(); renderLc(); }
+  else if (d.so) { const st = DGS.sorts[d.so]; st.a[d.i] = d.j; st.checked = false; $("#so-" + d.so).outerHTML = sortHtml(SORTS.find(x => x.id === d.so)); }
+  else if (d.soc) { const so = SORTS.find(x => x.id === d.soc), st = DGS.sorts[d.soc]; st.checked = true; const right = so.items.filter((it, i) => String(st.a[i]) === String(it[1])).length, r = S.g[so.id] || {n: 0, best: 0}; r.n++; r.best = Math.max(r.best, right); S.g[so.id] = r; save(); $("#so-" + d.soc).outerHTML = sortHtml(so); }
+  else if (d.sor) { DGS.sorts[d.sor] = {a: {}, checked: false}; $("#so-" + d.sor).outerHTML = sortHtml(SORTS.find(x => x.id === d.sor)); }
+});
+
+/* ---------- mock exams ---------- */
+const MK = {cur: null, timer: null};
+const FULL = 90 * 60;
+function msOf(k) { if (!S.ms[k]) S.ms[k] = {left: FULL, run: false, a: {}, open: {}, marks: {}, rev: {}, done: false}; return S.ms[k]; }
+const clock = s => s <= 0 ? "Time is up" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " left";
+function renderMock() { if (MK.cur) { renderPaper(); return; } renderChooser(); }
+function renderChooser() {
+  const cards = ["A", "B"].map(k => {
+    const M = MOCKS[k], st = S.ms[k], m = S.m[k];
+    const parts = ["Part 1 · OM multiple choice · 15 P", "Part 2 · IS multiple choice · 15 P"].concat(M.open.map(P => P.part.replace(/ – /, " · ") + " · " + P.qs.reduce((s, q) => s + q.pts, 0) + " P"));
+    const status = st && st.done ? `Marked: <b>${m ? m.last : 0}/90</b>${m ? " · best " + m.best + "/90" : ""}` : st ? "In progress · " + clock(st.left) : "Not started";
+    return `<div class="card"><h3>${esc(M.title)}</h3><p class="note">${esc(M.intro)}</p><ol style="margin:10px 0;padding-left:1.2em;font-size:15px">${parts.map(x => `<li>${esc(x)}</li>`).join("")}</ol><p class="meta">${status}</p><div class="row" style="margin-top:10px"><button class="btn" data-open="${k}">${st && !st.done ? "Resume" : st && st.done ? "Review" : "Start"}</button>${st ? `<button class="btn ghost" data-reset="${k}">Start again</button>` : ""}</div></div>`;
+  }).join("");
+  $("#mk-body").innerHTML = `<h2>Mock exams</h2><p class="lead">Two full papers in the real format: 15 OM and 15 IS multiple-choice questions, then OM and IS open questions and cases, 90 points in 90 minutes. Multiple choice is marked automatically; for the rest you write your answer, then tick the marking points you earned. Also sit the lecturer’s own mock (Blackboard → Information Systems → IS6 → In-Class Materials).</p><div class="grid2">${cards}</div>`;
+}
+function findOpen(k, qid) { for (const P of MOCKS[k].open) { const i = P.qs.findIndex(q => q.id === qid); if (i >= 0) return {q: P.qs[i], fig: i === P.qs.length - 1 ? P.figure : null}; } return null; }
+const partH = (t, pts) => `<div class="part"><h3>${esc(t)}</h3><span>${pts} points</span></div>`;
+function mcq(k, id, n, st) {
+  const q = Q[id], ord = order(id, "mock" + k), sel = st.a[id];
+  const opts = ord.map((oi, pos) => {
+    let cls = ""; if (st.done) { if (oi === 0) cls = "right"; else if (sel === oi) cls = "wrong"; }
+    return `<label class="${cls}"><input type="radio" name="mk-${id}" value="${oi}" data-mq="${id}"${sel === oi ? " checked" : ""}${st.done ? " disabled" : ""}><span>${LET[pos].toLowerCase()}. ${esc(q.o[oi])}</span></label>`;
+  }).join("");
+  return `<div class="mq"><div class="qq">${n}. ${esc(q.q)}</div>${opts}${st.done && sel !== 0 ? `<div class="note" style="padding-left:8px">${sel === undefined ? "Not answered. " : ""}${esc(q.e || "")}</div>` : ""}</div>`;
+}
+function openQ(k, q, st, fig) {
+  const rev = st.rev[q.id] || st.done, marks = st.marks[q.id] || [];
+  const got = q.m.reduce((s, m, i) => s + (marks[i] ? m[0] : 0), 0);
+  const model = rev ? `<div class="marks"><div class="row" style="justify-content:space-between"><b>Model answer: tick what you got</b><span class="meta" id="got-${q.id}">${got}/${q.pts}</span></div>${q.m.map((m, i) => `<label><input type="checkbox" data-mk="${q.id}" data-i="${i}"${marks[i] ? " checked" : ""}><span class="pt">${m[0]} P</span><span>${esc(m[1])}</span></label>`).join("")}${fig ? `<div class="scroll" style="margin-top:10px;background:var(--card);border-radius:10px">${fig === "erdCar" ? svgCar() : svgReturns()}</div>` : ""}</div>` : `<button class="btn ghost" data-rev="${q.id}">Show model answer and mark yourself</button>`;
+  return `<div class="oq" data-oq="${q.id}"><div class="qh"><div>${esc(q.id.slice(1))} ${esc(q.q)}</div><span>${q.pts} P</span></div><textarea data-ta="${q.id}" aria-label="Your answer to ${esc(q.id)}" placeholder="Answer as you would in the exam: bullet points and figures are fine.">${esc(st.open[q.id] || "")}</textarea>${model}</div>`;
+}
+function renderPaper() {
+  const k = MK.cur, M = MOCKS[k], st = msOf(k);
+  let h = `<div class="tbar"><span class="clock" id="mk-clock">${clock(st.left)}</span><button class="btn" id="mk-run">${st.run ? "Pause timer" : st.left === FULL ? "Start the 90-minute timer" : "Resume timer"}</button><button class="btn" data-fin="1">${st.done ? "Update marks" : "Finish and mark"}</button><button class="btn ghost" id="mk-back">All papers</button></div>`;
+  h += `<h2>${esc(M.title)}</h2><p class="lead">${esc(M.intro)} About one minute per point.</p><div id="mk-res"></div>`;
+  h += partH("Part 1 – Operations Management: multiple choice", 15) + M.om.map((id, i) => mcq(k, id, i + 1, st)).join("");
+  h += partH("Part 2 – Information Systems: multiple choice", 15) + M.is.map((id, i) => mcq(k, id, i + 1, st)).join("");
+  M.open.forEach(P => {
+    h += partH(P.part, P.qs.reduce((s, q) => s + q.pts, 0));
+    if (P.text) h += `<div class="case">${esc(P.text)}</div>`;
+    P.qs.forEach((q, qi) => { h += openQ(k, q, st, qi === P.qs.length - 1 ? P.figure : null); });
+  });
+  h += `<div class="gap"></div><button class="btn" data-fin="1">${st.done ? "Update marks" : "Finish and mark"}</button>`;
+  $("#mk-body").innerHTML = h;
+  if (st.done) showResult(false);
+}
+function scorePaper(k) {
+  const M = MOCKS[k], st = msOf(k);
+  const rows = [{name: "Part 1 – OM multiple choice", max: 15, got: M.om.filter(id => st.a[id] === 0).length}, {name: "Part 2 – IS multiple choice", max: 15, got: M.is.filter(id => st.a[id] === 0).length}];
+  M.open.forEach(P => rows.push({name: P.part, max: P.qs.reduce((s, q) => s + q.pts, 0), got: P.qs.reduce((s, q) => s + q.m.reduce((t, m, i) => t + ((st.marks[q.id] || [])[i] ? m[0] : 0), 0), 0)}));
+  return {rows: rows, tot: rows.reduce((s, r) => s + r.got, 0)};
+}
+function showResult(scroll) {
+  const k = MK.cur, r = scorePaper(k), st = msOf(k);
+  S.m[k] = {last: r.tot, best: Math.max(r.tot, (S.m[k] && S.m[k].best) || 0)}; save(); renderTop();
+  const box = $("#mk-res"); if (!box) return;
+  box.innerHTML = `<div class="card" style="margin-bottom:8px"><div class="row" style="gap:16px;align-items:baseline"><span class="score">${r.tot}/90</span><span>${Math.round(100 * r.tot / 90)}%${st.left > 0 ? " · " + F(Math.round((FULL - st.left) / 60)) + " minutes used" : " · full 90 minutes used"}</span></div><div class="scroll" style="margin-top:10px"><table class="res"><thead><tr><th>Part</th><th class="n">Obtainable</th><th class="n">Obtained</th></tr></thead><tbody>${r.rows.map(x => `<tr><td>${esc(x.name)}</td><td class="n">${x.max}</td><td class="n">${x.got}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="n">90</td><td class="n">${r.tot}</td></tr></tbody></table></div><p class="note" style="margin-top:8px">Multiple choice is marked; wrong options are red and the right one green. Parts 3–6 count only the points you tick under each model answer below.</p></div>`;
+  if (scroll) box.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function finish() {
+  const st = msOf(MK.cur); st.done = true; st.run = false; save(); renderPaper(); showResult(true);
+}
+function tick() {
+  clearInterval(MK.timer);
+  MK.timer = setInterval(() => {
+    if (!MK.cur) return;
+    const st = msOf(MK.cur); if (!st.run) return;
+    st.left = Math.max(0, st.left - 1); if (st.left === 0) st.run = false;
+    const c = $("#mk-clock"); if (c) c.textContent = clock(st.left);
+    if (st.left === 0) { const b = $("#mk-run"); if (b) b.textContent = "Time is up"; }
+    if (st.left % 15 === 0) save();
+  }, 1000);
+}
+$("#mk-body").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.open) { MK.cur = d.open; msOf(d.open); renderPaper(); window.scrollTo({top: $("main").offsetTop, behavior: "smooth"}); }
+  else if (d.reset) { delete S.ms[d.reset]; save(); renderChooser(); }
+  else if (t.id === "mk-back") { MK.cur = null; renderChooser(); }
+  else if (t.id === "mk-run") { const st = msOf(MK.cur); if (st.left <= 0) return; st.run = !st.run; t.textContent = st.run ? "Pause timer" : "Resume timer"; save(); }
+  else if (d.fin) finish();
+  else if (d.rev) { const st = msOf(MK.cur); st.rev[d.rev] = true; save(); const f = findOpen(MK.cur, d.rev), el = $(`[data-oq="${d.rev}"]`); if (f && el) el.outerHTML = openQ(MK.cur, f.q, st, f.fig); }
+});
+$("#mk-body").addEventListener("change", e => {
+  const t = e.target, st = MK.cur ? msOf(MK.cur) : null; if (!st) return;
+  if (t.dataset.mq) { st.a[t.dataset.mq] = Number(t.value); save(); }
+  else if (t.dataset.mk) {
+    const id = t.dataset.mk, arr = st.marks[id] || []; arr[Number(t.dataset.i)] = t.checked; st.marks[id] = arr; save();
+    const f = findOpen(MK.cur, id), g = document.getElementById("got-" + id); if (f && g) g.textContent = f.q.m.reduce((s, m, i) => s + (arr[i] ? m[0] : 0), 0) + "/" + f.q.pts;
+    if (st.done) showResult(false);
+  }
+});
+$("#mk-body").addEventListener("input", e => { const t = e.target; if (t.dataset.ta && MK.cur) { msOf(MK.cur).open[t.dataset.ta] = t.value; save(); } });
+
+/* ---------- flashcards ---------- */
+const FC = {f: "ALL", deck: [], i: 0, flip: false};
+function cardsFor(f) { return CARDS.map((c, i) => ({i: i, s: c[0], f: c[1], b: c[2]})).filter(c => f === "ALL" || (f === "OM" ? OMK.includes(c.s) : f === "IS" ? ISK.includes(c.s) : c.s === f)); }
+function buildDeck(unknownOnly) {
+  const all = cardsFor(FC.f), unk = shuffle(all.filter(c => !S.known["c" + c.i])), kn = shuffle(all.filter(c => S.known["c" + c.i]));
+  FC.deck = unknownOnly ? unk : unk.concat(kn); FC.i = 0; FC.flip = false;
+}
+function renderCards() { renderFcFilter(); buildDeck(); renderCard(); }
+function renderFcFilter() {
+  const opts = [["ALL", "All"], ["OM", "OM"], ["IS", "IS"]].concat(OMK.concat(ISK).map(k => [k, lab(k)]));
+  $("#fc-filter").innerHTML = opts.map(o => `<button class="chip" data-fc="${o[0]}" aria-pressed="${FC.f === o[0]}">${esc(o[1])}</button>`).join("");
+}
+function renderCard() {
+  const all = cardsFor(FC.f), known = all.filter(c => S.known["c" + c.i]).length;
+  const head = `<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="meta">${FC.i < FC.deck.length ? "Card " + (FC.i + 1) + " of " + FC.deck.length : "Deck finished"}</span><span class="meta">${known} of ${all.length} known</span></div><div class="prog"><i style="width:${all.length ? 100 * known / all.length : 0}%"></i></div><div class="gap"></div>`;
+  if (FC.i >= FC.deck.length) {
+    $("#fc-body").innerHTML = head + `<div class="card"><p class="qtext">${known === all.length ? "Every card in this set is marked as known." : "You’ve been through the deck. " + (all.length - known) + " cards still to learn."}</p><div class="row">${known < all.length ? "<button class=\"btn\" data-fca=\"unk\">Go again with the ones I don’t know</button>" : ""}<button class="btn ghost" data-fca="all">Shuffle the whole set</button><button class="btn ghost" data-fca="reset">Forget my progress</button></div></div>`;
+    return;
+  }
+  const c = FC.deck[FC.i];
+  $("#fc-body").innerHTML = head + `<div class="flash" id="fc-card" tabindex="0" role="button" aria-label="Flip card"><span class="tag">${lab(c.s)} · ${esc(SN[c.s].t)}</span>${FC.flip ? `<div class="back">${esc(c.b)}</div>` : `<div class="front">${esc(c.f)}</div>`}<span class="hint">${FC.flip ? "← again · → got it" : "Click or press Space to flip"}</span></div><div class="gap"></div><div class="row"><button class="btn ghost" data-fca="again">← Again</button><button class="btn" data-fca="got">Got it →</button></div>`;
+}
+function fcAgain() { if (FC.i >= FC.deck.length) return; const c = FC.deck.splice(FC.i, 1)[0]; FC.deck.push(c); FC.flip = false; renderCard(); }
+function fcGot() { if (FC.i >= FC.deck.length) return; S.known["c" + FC.deck[FC.i].i] = true; save(); FC.i++; FC.flip = false; renderCard(); }
+$("#fc-filter").addEventListener("click", e => { const b = e.target.closest("[data-fc]"); if (!b) return; FC.f = b.dataset.fc; renderFcFilter(); buildDeck(); renderCard(); });
+$("#fc-body").addEventListener("click", e => {
+  const b = e.target.closest("[data-fca]");
+  if (!b) { if (e.target.closest("#fc-card")) { FC.flip = !FC.flip; renderCard(); const c = $("#fc-card"); if (c) c.focus({preventScroll: true}); } return; }
+  const a = b.dataset.fca;
+  if (a === "again") fcAgain(); else if (a === "got") fcGot();
+  else if (a === "unk") { buildDeck(true); renderCard(); }
+  else if (a === "all") { buildDeck(); renderCard(); }
+  else if (a === "reset") { cardsFor(FC.f).forEach(c => { delete S.known["c" + c.i]; }); save(); buildDeck(); renderCard(); }
+});
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  const tg = e.target.tagName;
+  if (/INPUT|TEXTAREA|SELECT/.test(tg) || e.metaKey || e.ctrlKey || e.altKey) return;
+  let v = location.hash.slice(1); if (!VIEWS[v]) v = "quiz";
+  if (v === "quiz") {
+    const k = e.key.toLowerCase(), i = k.length === 1 ? ("1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k)) : -1;
+    if (i >= 0 && QZ.answered === null && QZ.i < QZ.list.length) { e.preventDefault(); answer(i); }
+    else if (e.key === "Enter" && QZ.answered !== null && tg !== "BUTTON") { e.preventDefault(); nextQ(); }
+  } else if (v === "cards") {
+    if (e.key === " " && tg !== "BUTTON") { e.preventDefault(); if (FC.i < FC.deck.length) { FC.flip = !FC.flip; renderCard(); } }
+    else if (e.key === "ArrowRight") fcGot();
+    else if (e.key === "ArrowLeft") fcAgain();
+  }
+});
+
+/* ---------- start ---------- */
+renderTop();
+route();
+tick();
+}
+
+</script>
+</body>
+</html>
